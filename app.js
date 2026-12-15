@@ -23,14 +23,20 @@ function save(key, value) {
   return '저장했습니다.';
 }
 const added = read('notices', []);
-const periods = [...Array.from({length:7}, (_, index) => (index + 1) + '교시'), '오자', '야자', '심자'];
+const periods = Array.from({length:7}, (_, index) => (index + 1) + '교시');
+const studySessions = [
+  { name:'오자', firstPeriod:8 },
+  { name:'야자', firstPeriod:10 },
+  { name:'심자', firstPeriod:12 }
+];
+const studyDays = read('studyDays', {});
 const regularSchedule = read('table', timetable);
 const calendar = read('calendar', {});
 const photoEvents = read('photoEvents', []);
 let monday = 1 - (now.getDay() || 7);
 const dateColumn = date => new Date(date).getUTCDay() - 1;
 function slots(date) {
-  return calendar[date] ?? periods.map((_, index) => regularSchedule[index]?.[dateColumn(date)] ?? '');
+  return calendar[date]?.slice(0, periods.length) ?? periods.map((_, index) => regularSchedule[index]?.[dateColumn(date)] ?? '');
 }
 const initial = samples.map(n => ({
   ...n, posted:iso(n.posted), date:n.due == null ? '' : iso(n.due)
@@ -81,6 +87,14 @@ function render() {
     return line;
   }));
   if (column < 0 || column > 4) $('#lessons').textContent = '오늘은 수업이 없습니다.';
+  for (const session of studySessions) {
+    if (!studyDays[iso(0)]?.includes(session.name)) continue;
+    for (const period of [session.firstPeriod, session.firstPeriod + 1]) {
+      const line = element('div', '');
+      line.append(element('b', period + '교시'), session.name + ' · 자습 50분 · 휴식 10분');
+      $('#lessons').append(line);
+    }
+  }
 }
 $('#today').textContent = '오늘: ' + format(today,true);
 for (const name of new Set([...timetable.flat(),'음악','미술','정보','기타'])) {
@@ -91,6 +105,23 @@ function renderWeek() {
   const headings = document.querySelectorAll('thead th');
   for (let column = 0; column < 5; column++) {
     headings[column + 1].textContent = format(iso(monday+column), true);
+  }
+  $('#study-days').replaceChildren();
+  for (let column = 0; column < 5; column++) {
+    const date = iso(monday+column);
+    const group = element('fieldset','');
+    group.append(element('legend',format(date,true)));
+    for (const {name, firstPeriod} of studySessions) {
+      const label = element('label','');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.name = 'study-' + date;
+      checkbox.value = name;
+      checkbox.checked = studyDays[date]?.includes(name) ?? false;
+      label.append(checkbox, name + ' · ' + firstPeriod + '–' + (firstPeriod+1) + '교시');
+      group.append(label);
+    }
+    $('#study-days').append(group);
   }
   $('tbody').replaceChildren();
   periods.forEach((period, index) => {
@@ -116,11 +147,16 @@ for (const [id, offset] of [['#prev-week',-7], ['#next-week',7]]) {
 $('#editor').oninput = () => { $('#editor').dataset.dirty = 'true'; };
 $('#editor').onsubmit = event => {
   event.preventDefault();
+  const selections = new FormData(event.currentTarget);
   for (let column = 0; column < 5; column++) {
+    studyDays[iso(monday+column)] = selections.getAll('study-' + iso(monday+column));
     calendar[iso(monday+column)] = Array.from($('tbody').rows, row => row.cells[column+1].firstChild.value.trim());
   }
   delete $('#editor').dataset.dirty;
-  $('[role=status]').textContent = save('calendar',calendar);
+  const calendarResult = save('calendar',calendar);
+  const studyResult = save('studyDays',studyDays);
+  $('[role=status]').textContent = calendarResult === studyResult ? calendarResult :
+    '일부 변경 사항을 브라우저에 저장하지 못했습니다.';
   render();
 };
 renderWeek();

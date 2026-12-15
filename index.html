@@ -55,7 +55,12 @@
         <button>공지 등록</button>
       </form>
     </section>
-    <section id="table" hidden><h1>개인 시간표</h1><div class="week"><button id="prev-week">이전 주</button><strong id="week-label"></strong><button id="next-week">다음 주</button></div><form id="editor"><div class="calendar-scroll"><table><thead><tr><th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead><tbody></tbody></table></div><button>시간표 저장</button></form></section>
+    <section id="table" hidden><h1>개인 시간표</h1><div class="week"><button id="prev-week">이전 주</button><strong id="week-label"></strong><button id="next-week">다음 주</button></div><form id="editor"><div class="calendar-scroll"><table><thead><tr><th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead><tbody></tbody></table></div>
+      <fieldset id="study"><legend>자습 참여일</legend>
+        <p>참여할 날짜에 체크하세요. 각 자습은 50분씩 두 교시이며, 교시마다 10분 쉬어요.</p>
+        <div id="study-days"></div>
+      </fieldset>
+      <button>시간표 저장</button></form></section>
     <section id="dates" hidden><h1><svg><use href="#calendar"/></svg>일정 <small>(수행평가 · 보고서 · 시험)</small></h1><div class="photo">
       <label for="photo">일정 안내 사진 촬영 또는 선택</label>
       <input id="photo" type="file" accept="image/*" capture="environment">
