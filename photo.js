@@ -2,6 +2,7 @@ const photoInput = $('#photo');
 const review = $('#photo-review');
 const photoStatus = $('#photo-status');
 let ocrLibrary;
+let previewUrl;
 
 function loadOCR() {
   if (!ocrLibrary) {
@@ -36,6 +37,10 @@ function extractDates(text) {
 photoInput.onchange = async () => {
   const file = photoInput.files[0];
   if (!file) return;
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = URL.createObjectURL(file);
+  $('#photo-image').src = previewUrl;
+  $('#photo-preview').hidden = false;
   photoInput.disabled = true;
   review.reset();
   $('#photo-options').replaceChildren();

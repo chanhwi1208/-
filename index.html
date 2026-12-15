@@ -21,7 +21,7 @@
   <header><div class="bar">
     <strong>ClassFlow</strong>
     <nav aria-label="주 메뉴">
-      <a href="#home">홈</a><a href="#list">공지 목록</a><a href="#new">공지 등록</a><a href="#table">시간표</a><a href="#dates">일정</a>
+      <a href="#home">홈</a><a href="#table">시간표</a><a href="#dates">일정</a><a href="#list">공지</a>
     </nav>
     <button class="class" id="edit-profile" type="button">학생 정보</button>
   </div></header>
@@ -65,17 +65,19 @@
         <button id="open-access" type="button">학급 게시판 참여</button>
         <div id="teacher-invite" hidden><label for="teacher-code">학생 참여 코드</label><input id="teacher-code" readonly><button id="copy-invite" type="button">코드 복사</button></div>
       </div>
-      <article class="top-notices"><h2>공지</h2><div id="top-notices"></div></article>
+      <article class="top-notices"><div class="panel-heading"><h2>주요 공지</h2><a href="#list">전체 보기</a></div><div id="top-notices"></div></article>
       <div class="brief">
-        <article><h2><svg><use href="#calendar"/></svg>오늘의 수업</h2><div id="lessons"></div><div id="tomorrow"></div></article>
-        <article><h2><svg><use href="#speaker"/></svg>시간표 변경 공지</h2><ul id="changes"></ul></article>
-        <article><h2><svg><use href="#check"/></svg>임박한 과제 · 시험</h2><ul id="tasks"></ul></article>
+        <article class="task-panel"><div class="panel-heading"><h2>해야 할 일</h2><a href="#dates">일정 보기</a></div><div id="tasks"></div></article>
+        <article class="lesson-panel"><div class="panel-heading"><h2>오늘 시간표</h2><a href="#table">주간 보기</a></div><div id="lessons"></div><div id="tomorrow"></div></article>
+        <article class="study-panel"><div class="panel-heading"><h2>오늘 자습</h2><a href="#table">참여일 변경</a></div><div id="today-study"></div></article>
+        <article class="change-panel"><h2>시간표 변경</h2><ul id="changes"></ul></article>
       </div>
     </section>
     <section id="board" hidden>
-      <div id="list"><h1>공지 목록</h1>
+      <div id="list"><div class="panel-heading"><h1>공지</h1><a class="primary-link" href="#new">공지 등록</a></div>
         <p id="class-status" aria-live="polite"></p><button id="leave-class" type="button" hidden>이용 방식 변경</button><div id="notices"></div></div>
-      <form id="new">
+      <form id="new" hidden>
+        <a href="#list">← 공지로 돌아가기</a>
         <h1>공지 등록</h1>
         <label>제목 *<input name="title" required pattern=".*\S.*" placeholder="공지 제목을 입력하세요"></label>
         <label>유형 *<select name="type" required><option value="">유형 선택</option><option>수행평가</option><option>보고서</option><option>시험</option><option>시간표변경</option><option>일반</option></select></label>
@@ -91,9 +93,10 @@
         <button id="copy-study" type="button">지난주 참여일 복사</button><div id="study-days"></div>
       </fieldset>
       <button id="save-week">시간표 저장</button></form></section>
-    <section id="dates" hidden><h1><svg><use href="#calendar"/></svg>일정 <small>(수행평가 · 보고서 · 시험)</small></h1><div class="photo">
+    <section id="dates" hidden><h1><svg><use href="#calendar"/></svg>일정 <small>(수행평가 · 보고서 · 시험)</small></h1><details class="photo"><summary>일정 추가</summary><div class="photo-body">
       <label for="photo">일정 안내 사진 촬영 또는 선택</label>
       <input id="photo" type="file" accept="image/*" capture="environment">
+      <figure id="photo-preview" hidden><img id="photo-image" alt="선택한 일정 안내 사진"></figure>
       <p id="photo-status" aria-live="polite"></p>
       <button id="manual-event" type="button">일정 직접 입력</button><form id="photo-review" hidden><div id="photo-options"></div><p>일정 직접 입력</p>
         <label>제목<input name="title"></label>
@@ -101,7 +104,7 @@
         <label>날짜<input name="date" type="date"></label>
         <button>확인하고 일정에 저장</button>
       </form>
-    </div><div id="deadlines"></div><details><summary>지난 미완료 일정</summary><div id="overdue"></div></details><details><summary>완료한 일정</summary><div id="completed"></div></details></section>
+    </div></details><div id="deadlines"></div><details><summary>지난 미완료 일정</summary><div id="overdue"></div></details><details><summary>완료한 일정</summary><div id="completed"></div></details></section>
     <p role="status"></p>
   </main>
 </body>

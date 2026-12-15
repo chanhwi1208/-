@@ -180,3 +180,58 @@ input[type=file]::file-selector-button {border:0;border-radius:9999px;background
 .reset-slot {margin-top:4px;min-height:28px;padding:2px 7px;font-size:11px}
 #overdue .row {flex-wrap:wrap}
 .ocr-context {margin:4px 0 8px;white-space:pre-wrap}
+
+/* Home overview and mobile tabs */
+body {background:#f6f7f9}
+header {background:#fff}
+nav [aria-current] {background:#edf4ff}
+#home .heading h1 {font-size:clamp(32px,4.4vw,48px)}
+#home .class-banner {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line)}
+#home .class-banner button {margin:0;background:#edf4ff;color:var(--accent)}
+#teacher-invite {width:100%}
+#home .top-notices {background:#fff;color:#1d1d1f;margin-bottom:20px}
+.panel-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 8px}
+.panel-heading h2,.panel-heading h1 {padding:0;margin:0}
+.panel-heading a {color:var(--accent);font-size:14px;font-weight:600;text-decoration:none;flex:none}
+#top-notices {padding:4px 20px 16px}
+#top-notices details {background:#f6f7f9;border:0;border-radius:10px}
+#top-notices summary:hover {background:#edf4ff}
+#top-notices small {color:#606064}
+#top-notices details p {border-color:var(--line)}
+#home .brief {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+#home .brief article {grid-row:auto;margin:0}
+#home .task-panel {grid-row:span 2}
+.task-group {padding:0 20px}
+.task-group h3 {margin:12px 0 2px;font-size:14px;color:#555b68}
+.task-group.due-today h3 {color:#af242c}
+#tasks ul {padding:0;margin-bottom:12px}
+#tasks li {justify-content:space-between;border-bottom:1px solid #edf0f4;gap:8px;flex-wrap:nowrap}
+#tasks li:before {content:none}
+#tasks li small {display:block;color:#555b68;font-size:13px}
+#tasks li strong {font-size:16px;font-weight:600}
+#tasks > p,#today-study {margin:0;padding:8px 20px 16px;color:#555b68}
+#today-study div {display:flex;gap:14px;align-items:baseline;padding:6px 0}
+#lessons div {position:relative;gap:14px}
+#lessons div::before {content:'';width:7px;height:7px;border-radius:50%;background:#84b8ee;flex:none}
+#lessons b {min-width:65px;font-size:14px;background:none;padding:4px 0}
+#board {display:block}
+#board > * {max-width:760px;margin:auto}
+#board .panel-heading {padding:0 0 8px}
+#board .primary-link {background:var(--accent);color:#fff;padding:9px 16px;border-radius:999px}
+#new > a {display:inline-block;margin-bottom:12px;color:var(--accent)}
+.photo {padding:0}
+.photo > summary {padding:15px 18px;font-weight:600;color:var(--accent)}
+.photo-body {padding:0 18px 18px}
+.photo-body > label {display:block;line-height:1.5}
+#photo-preview {margin:16px 0 0}
+#photo-image {display:block;max-width:100%;max-height:280px;border-radius:12px;object-fit:contain}
+@media(max-width:800px){
+  header .bar {min-height:55px}
+  header nav {position:fixed;z-index:2;bottom:0;left:0;right:0;width:100%;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+  header nav a {flex:1;justify-content:center;padding:8px 4px}
+  body {padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  #home .brief {display:flex;flex-direction:column}
+  #home .brief article {width:100%}
+  .panel-heading {padding-inline:16px}
+  #top-notices,.task-group {padding-inline:16px}
+}

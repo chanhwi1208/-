@@ -108,12 +108,28 @@ function render() {
   $('#deadlines').replaceChildren(...tasks.filter(n => n.date >= iso(0)).map(n => card(n,true)));
   $('#overdue').replaceChildren(...tasks.filter(n => n.date < iso(0)).map(n => card(n,true)));
   if (!$('#overdue').children.length) $('#overdue').textContent = '지난 미완료 일정이 없어요.';
-  $('#tasks').replaceChildren(...tasks.filter(n => n.date >= iso(0) && n.date <= iso(7)).map(n => {
-    const li = element('li',format(n.date,true) + ' · ' + n.title);
-    li.append(element('span',countdown(n.date),'pill'),taskButton(n));
-    return li;
-  }));
-  if (!$('#tasks').children.length) $('#tasks').textContent = '7일 이내 일정이 없습니다.';
+  $('#tasks').replaceChildren();
+  const groups = [
+    ['오늘', task => task.date === iso(0)],
+    ['내일', task => task.date === iso(1)],
+    ['다가오는 7일', task => task.date > iso(1) && task.date <= iso(7)]
+  ];
+  for (const [label, includes] of groups) {
+    const entries = tasks.filter(includes);
+    if (!entries.length) continue;
+    const group = element('section','',label === '오늘' ? 'task-group due-today' : 'task-group');
+    const list = element('ul','');
+    for (const task of entries) {
+      const row = element('li','');
+      const info = element('div','');
+      info.append(element('strong',task.title),element('small',task.type + ' · ' + format(task.date,true)));
+      row.append(info,taskButton(task));
+      list.append(row);
+    }
+    group.append(element('h3',label),list);
+    $('#tasks').append(group);
+  }
+  if (!$('#tasks').children.length) $('#tasks').append(element('p','7일 이내 일정이 없어요.'));
   const changes = upcoming.filter(n => n.type === '시간표변경');
   $('#changes').replaceChildren(...changes.map(n => element('li',format(n.date,true) + ' ' + n.body)));
   if (!changes.length) $('#changes').textContent = '예정된 변경이 없습니다.';
@@ -126,14 +142,17 @@ function render() {
     return line;
   }));
   if (column < 0 || column > 4) $('#lessons').textContent = '오늘은 수업이 없습니다.';
+  const study = $('#today-study');
+  study.replaceChildren();
   for (const session of studySessions) {
     if (!studyDays[iso(0)]?.includes(session.name)) continue;
     for (const period of [session.firstPeriod, session.firstPeriod + 1]) {
       const line = element('div', '');
       line.append(element('b', period + '교시'), session.name + ' · 자습 50분 · 휴식 10분');
-      $('#lessons').append(line);
+      study.append(line);
     }
   }
+  if (!study.children.length) study.textContent = '오늘 참여하는 자습이 없어요.';
 }
 $('#today').textContent = '오늘: ' + format(today,true);
 for (const name of new Set([...timetable.flat(),'음악','미술','정보','기타'])) {
@@ -284,8 +303,8 @@ form.onsubmit = async event => {
 
 const links = [...document.querySelectorAll('nav a')];
 function show() {
-  const active = links.find(a => a.hash === location.hash) || links[0];
-  const page = active.hash.slice(1);
+  const active = links.find(a => a.hash === (location.hash === '#new' ? '#list' : location.hash)) || links[0];
+  const page = location.hash === '#new' ? 'new' : active.hash.slice(1);
   for (const link of links) {
     if (link === active) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
@@ -294,6 +313,8 @@ function show() {
     section.hidden = section.id !== (['new','list'].includes(page) ? 'board' : page);
   }
   $('#board').dataset.page = page;
+  $('#list').hidden = page === 'new';
+  form.hidden = page !== 'new';
   document.title = active.textContent + ' · ClassFlow';
   window.scrollTo(0,0);
   if (page === 'new') form.elements.title.focus({preventScroll:true});
