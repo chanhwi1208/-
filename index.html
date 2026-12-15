@@ -9,11 +9,11 @@
       if (localStorage.getItem('classflow.theme') === '"dark"') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=school-day-1">
+  <link rel="stylesheet" href="style.css?v=table-layout-1">
   <script defer src="data.js"></script>
   <script defer src="app.js?v=school-day-1"></script>
-  <script defer src="photo.js"></script>
-  <script defer src="camera.js"></script>
+  <script defer src="photo.js?v=table-layout-1"></script>
+  <script defer src="camera.js?v=table-layout-1"></script>
   <script defer src="extras.js"></script>
   <script defer src="shared-config.js"></script>
   <script defer src="shared.js?v=school-day-1"></script>
@@ -119,7 +119,7 @@
     </section>
     <section id="table" hidden><div class="page-intro"><h1>개인 시간표</h1><p>반복 기본 시간표를 만들고, 달라지는 교시만 날짜별로 수정하세요.</p></div>
       <details class="photo" id="schedule-import"><summary>종이 시간표에서 가져오기</summary><div class="photo-body">
-        <p>월~금과 1~7교시가 모두 보이게 찍어 주세요. 읽은 과목을 확인한 후 기본 시간표에 저장할 수 있어요.</p>
+        <p>종이를 평평하게 두고 위에서 찍어 주세요. 월~금 제목과 왼쪽 교시 번호가 보이게, 표가 사진에 꽉 차도록 맞추세요.</p>
         <button id="schedule-camera" type="button">카메라 열기</button>
         <label for="schedule-photo">또는 사진 선택</label><input id="schedule-photo" type="file" accept="image/*">
         <figure id="schedule-preview" hidden><img id="schedule-image" alt="선택한 종이 시간표"></figure>

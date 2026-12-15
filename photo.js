@@ -43,15 +43,20 @@ function extractDates(text) {
   return [...dates];
 }
 
-async function readPhotoText(file) {
+async function readPhotoData(file, includeLayout = false) {
   const tesseract = await loadOCR();
   const worker = await tesseract.createWorker('kor+eng');
   try {
-    const {data} = await worker.recognize(file);
-    return data.text;
+    if (includeLayout) await worker.setParameters({tessedit_pageseg_mode:tesseract.PSM.SINGLE_COLUMN});
+    const {data} = await worker.recognize(file, {}, {text:true,tsv:includeLayout});
+    return data;
   } finally {
     await worker.terminate().catch(() => {});
   }
+}
+
+async function readPhotoText(file) {
+  return (await readPhotoData(file)).text;
 }
 
 photoInput.onchange = () => readEventPhoto(photoInput.files[0]);
