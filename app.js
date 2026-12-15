@@ -11,7 +11,7 @@ function format(date, weekday = false) {
 }
 function countdown(date) {
   const left = (Date.parse(date) - today) / day;
-  return left === 0 ? 'D-Day' : 'D-' + left;
+  return left === 0 ? '오늘' : left === 1 ? '내일' : left > 0 ? 'D-' + left : 'D+' + -left;
 }
 function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem('classflow.' + key)) ?? fallback; }
@@ -23,6 +23,10 @@ function save(key, value) {
   return '저장했습니다.';
 }
 const added = read('notices', []);
+let sharedNotices = null;
+const completed = new Set(read('completed', []));
+const taskKey = n => JSON.stringify([n.type,n.title,n.date]);
+const noticePriority = n => n.date === iso(0) ? (n.type === '시간표변경' ? 2 : 1) : 0;
 const periods = Array.from({length:7}, (_, index) => (index + 1) + '교시');
 const studySessions = [
   { name:'오자', firstPeriod:8 },
@@ -33,6 +37,7 @@ const studyDays = read('studyDays', {});
 const regularSchedule = read('table', timetable);
 const calendar = read('calendar', {});
 const photoEvents = read('photoEvents', []);
+let editingBasic = false;
 let monday = 1 - (now.getDay() || 7);
 const dateColumn = date => new Date(date).getUTCDay() - 1;
 function slots(date) {
@@ -57,29 +62,50 @@ function card(n, deadline = false) {
   info.append(element('b',title), element('small',details));
   row.append(element('span',n.type,n.type === '일반' ? 'tag gray' : 'tag'), info,
     deadline ? element('span',countdown(n.date),'pill') : element('small',format(n.posted)));
-  if (deadline) return row;
+  if (deadline) {
+    row.append(taskButton(n));
+    return row;
+  }
   const item = element('details','');
   const summary = element('summary','');
   summary.append(row);
   item.append(summary,element('p',n.body));
   return item;
 }
+function taskButton(task) {
+  const key = taskKey(task);
+  const button = element('button',completed.has(key) ? '되돌리기' : '완료', 'task-action');
+  button.type = 'button';
+  button.setAttribute('aria-label', task.title + ' ' + button.textContent);
+  button.onclick = () => {
+    if (completed.has(key)) completed.delete(key);
+    else completed.add(key);
+    $('[role=status]').textContent = save('completed', [...completed]);
+    render();
+  };
+  return button;
+}
 function render() {
-  const notices = [...added,...initial];
+  const notices = sharedNotices ?? [...added,...initial];
   const upcoming = [...notices, ...photoEvents].filter(n => n.date >= iso(0)).sort((a,b) => a.date.localeCompare(b.date));
-  const tasks = upcoming.filter(assignment);
+  const allTasks = [...notices,...photoEvents].filter(n => n.date && assignment(n));
+  const uniqueTasks = [...new Map(allTasks.map(n => [taskKey(n),n])).values()];
+  const tasks = uniqueTasks.filter(n => !completed.has(taskKey(n))).sort((a,b) => a.date.localeCompare(b.date));
+  $('#completed').replaceChildren(...uniqueTasks.filter(n => completed.has(taskKey(n))).map(n => card(n,true)));
   $('#notices').replaceChildren(...notices.map(n => card(n)));
-  $('#top-notices').replaceChildren(...notices.slice(0,3).map(n => card(n)));
+  $('#top-notices').replaceChildren(...[...notices].sort((a,b) => noticePriority(b) - noticePriority(a)).slice(0,2).map(n => card(n)));
   $('#deadlines').replaceChildren(...tasks.map(n => card(n,true)));
-  $('#tasks').replaceChildren(...tasks.filter(n => n.date <= iso(7)).map(n => {
-    const li = element('li','[' + n.type + '] ' + n.title);
-    li.append(element('span',countdown(n.date),'pill'));
+  $('#tasks').replaceChildren(...tasks.filter(n => n.date >= iso(0) && n.date <= iso(7)).map(n => {
+    const li = element('li',format(n.date,true) + ' · ' + n.title);
+    li.append(element('span',countdown(n.date),'pill'),taskButton(n));
     return li;
   }));
   if (!$('#tasks').children.length) $('#tasks').textContent = '7일 이내 일정이 없습니다.';
   const changes = upcoming.filter(n => n.type === '시간표변경');
   $('#changes').replaceChildren(...changes.map(n => element('li',format(n.date,true) + ' ' + n.body)));
   if (!changes.length) $('#changes').textContent = '예정된 변경이 없습니다.';
+  const tomorrow = iso(1);
+  $('#tomorrow').textContent = '내일 · ' + (slots(tomorrow).filter(Boolean).join(' · ') || '예정된 수업 없음');
   const column = now.getDay()-1;
   $('#lessons').replaceChildren(...slots(iso(0)).map((value,i) => {
     const line = element('div','');
@@ -101,10 +127,14 @@ for (const name of new Set([...timetable.flat(),'음악','미술','정보','기�
   $('select[name=subject]').add(new Option(name));
 }
 function renderWeek() {
-  $('#week-label').textContent = format(iso(monday)) + ' – ' + format(iso(monday+4));
+  $('#study').hidden = editingBasic;
+  $('#prev-week').disabled = editingBasic;
+  $('#next-week').disabled = editingBasic;
+  $('#basic-week').textContent = editingBasic ? '날짜별 시간표로 돌아가기' : '반복 기본 시간표 편집';
+  $('#week-label').textContent = editingBasic ? '매주 반복' : format(iso(monday)) + ' – ' + format(iso(monday+4));
   const headings = document.querySelectorAll('thead th');
   for (let column = 0; column < 5; column++) {
-    headings[column + 1].textContent = format(iso(monday+column), true);
+    headings[column + 1].textContent = editingBasic ? days[column+1] : format(iso(monday+column), true);
   }
   $('#study-days').replaceChildren();
   for (let column = 0; column < 5; column++) {
@@ -130,7 +160,7 @@ function renderWeek() {
     for (let column = 0; column < 5; column++) {
       const date = iso(monday+column);
       const input = document.createElement('input');
-      input.value = slots(date)[index] ?? '';
+      input.value = (editingBasic ? regularSchedule[index]?.[column] : slots(date)[index]) ?? '';
       input.setAttribute('aria-label', format(date,true) + ' ' + period);
       row.insertCell().append(input);
     }
@@ -144,13 +174,40 @@ for (const [id, offset] of [['#prev-week',-7], ['#next-week',7]]) {
     renderWeek();
   };
 }
+$('#basic-week').onclick = () => {
+  if ($('#editor').dataset.dirty && !confirm('저장하지 않은 변경을 버릴까요?')) return;
+  delete $('#editor').dataset.dirty;
+  editingBasic = !editingBasic;
+  renderWeek();
+};
+$('#copy-study').onclick = () => {
+  for (let column = 0; column < 5; column++) {
+    const previous = studyDays[iso(monday+column-7)] ?? [];
+    for (const input of document.getElementsByName('study-' + iso(monday+column))) {
+      input.checked = previous.includes(input.value);
+    }
+  }
+  $('#editor').dataset.dirty = 'true';
+  $('[role=status]').textContent = '지난주 참여일을 복사했어요. 시간표를 저장해 주세요.';
+};
 $('#editor').oninput = () => { $('#editor').dataset.dirty = 'true'; };
 $('#editor').onsubmit = event => {
   event.preventDefault();
+  if (editingBasic) {
+    regularSchedule.splice(0, regularSchedule.length, ...Array.from($('tbody').rows,
+      row => Array.from(row.querySelectorAll('input'), input => input.value.trim())));
+    delete $('#editor').dataset.dirty;
+    $('[role=status]').textContent = save('table',regularSchedule);
+    render();
+    return;
+  }
   const selections = new FormData(event.currentTarget);
   for (let column = 0; column < 5; column++) {
     studyDays[iso(monday+column)] = selections.getAll('study-' + iso(monday+column));
-    calendar[iso(monday+column)] = Array.from($('tbody').rows, row => row.cells[column+1].firstChild.value.trim());
+    const date = iso(monday+column);
+    const entries = Array.from($('tbody').rows, row => row.cells[column+1].firstChild.value.trim());
+    if (entries.every((value,index) => value === (regularSchedule[index]?.[column] ?? ''))) delete calendar[date];
+    else calendar[date] = entries;
   }
   delete $('#editor').dataset.dirty;
   const calendarResult = save('calendar',calendar);
@@ -162,10 +219,27 @@ $('#editor').onsubmit = event => {
 renderWeek();
 const form = $('#new');
 form.elements.body.oninput = e => e.target.setCustomValidity(e.target.value.trim() ? '' : '내용을 입력하세요.');
-form.onsubmit = event => {
+form.onsubmit = async event => {
   event.preventDefault();
-  added.unshift({...Object.fromEntries(new FormData(form)), posted:iso(0)});
-  const result = save('notices',added);
+  const notice = {...Object.fromEntries(new FormData(form)), posted:iso(0)};
+  let result;
+  if (sharedNotices !== null) {
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      await publishSharedNotice(notice);
+      result = '학급 게시판에 등록했습니다.';
+    } catch {
+      $('[role=status]').textContent = '공유 공지를 등록하지 못했습니다. 다시 시도해 주세요.';
+      return;
+    } finally {
+      button.disabled = false;
+    }
+  } else {
+    added.unshift(notice);
+    result = save('notices',added);
+  }
   form.reset();
   render();
   history.pushState(null,'','#list');

@@ -59,7 +59,7 @@ tr>*+* {border-left:1px solid var(--line)}
 tbody tr>* {border-top:1px solid var(--line)}
 thead th {background:#f5f5f7}
 td input {text-align:center}
-#editor button {display:block;margin:20px 0 0 auto;width:200px}
+#save-week {display:block;margin:20px 0 0 auto;width:200px}
 [role=status] {color:#0066cc}
 @media(max-width:940px){
   .bar {gap:14px}
@@ -158,3 +158,14 @@ input[type=file]::file-selector-button {border:0;border-radius:9999px;background
   #board > * {padding:16px}
   .week button,button.class {padding:8px 12px}
 }
+.task-action {width:auto;margin:0 0 0 auto;padding:6px 12px;flex:none;font-size:14px}
+#tasks li, #deadlines .row, #completed .row {flex-wrap:wrap}
+#tasks .pill {margin-left:0}
+#tomorrow {padding:12px 22px;color:#606064;border-top:1px solid var(--line);font-size:14px}
+#basic-week,#copy-study {width:auto;margin:0 0 12px;font-size:14px}
+#photo-options {display:grid;gap:8px;margin-top:12px}
+#photo-options fieldset {min-width:0;border:1px solid var(--line);border-radius:12px}
+#photo-options fieldset > :is(input,select) {margin:4px 0}
+#photo-options label {display:flex;align-items:center;gap:8px;margin:0}
+#photo-options label input {width:auto}
+.backup label {display:block;line-height:1.5}

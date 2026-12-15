@@ -8,6 +8,9 @@
   <script defer src="data.js"></script>
   <script defer src="app.js"></script>
   <script defer src="photo.js"></script>
+  <script defer src="extras.js"></script>
+  <script defer src="shared-config.js"></script>
+  <script defer src="shared.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -32,19 +35,26 @@
       <button>저장</button>
       <button type="button" id="close-profile">닫기</button>
     </form>
+    <div class="backup"><button id="export-data" type="button">내 데이터 내보내기</button>
+    <label>백업 가져오기<input type="file" id="import-data" accept=".json,application/json"></label><p id="backup-status" aria-live="polite"></p></div>
   </dialog>
   <main>
     <section id="home">
       <div class="heading"><h1>오늘의 브리핑</h1><span><svg><use href="#calendar"/></svg><span id="today"></span></span></div>
       <article class="top-notices"><h2>공지</h2><div id="top-notices"></div></article>
       <div class="brief">
-        <article><h2><svg><use href="#calendar"/></svg>오늘의 수업</h2><div id="lessons"></div></article>
+        <article><h2><svg><use href="#calendar"/></svg>오늘의 수업</h2><div id="lessons"></div><div id="tomorrow"></div></article>
         <article><h2><svg><use href="#speaker"/></svg>시간표 변경 공지</h2><ul id="changes"></ul></article>
         <article><h2><svg><use href="#check"/></svg>임박한 과제 · 시험</h2><ul id="tasks"></ul></article>
       </div>
     </section>
     <section id="board" hidden>
-      <div id="list"><h1>공지 목록</h1><div id="notices"></div></div>
+      <div id="list"><h1>공지 목록</h1>
+        <form id="join-class">
+          <label>학급 코드<input name="code" required autocomplete="off" type="password"></label>
+          <button>학급 게시판 열기</button>
+        </form>
+        <p id="class-status" aria-live="polite"></p><button id="leave-class" hidden>학급 게시판 나가기</button><div id="notices"></div></div>
       <form id="new">
         <h1>공지 등록</h1>
         <label>제목 *<input name="title" required pattern=".*\S.*" placeholder="공지 제목을 입력하세요"></label>
@@ -55,23 +65,23 @@
         <button>공지 등록</button>
       </form>
     </section>
-    <section id="table" hidden><h1>개인 시간표</h1><div class="week"><button id="prev-week">이전 주</button><strong id="week-label"></strong><button id="next-week">다음 주</button></div><form id="editor"><div class="calendar-scroll"><table><thead><tr><th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead><tbody></tbody></table></div>
+    <section id="table" hidden><h1>개인 시간표</h1><div class="week"><button id="prev-week">이전 주</button><strong id="week-label"></strong><button id="next-week">다음 주</button></div><button id="basic-week" type="button">반복 기본 시간표 편집</button><form id="editor"><div class="calendar-scroll"><table><thead><tr><th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead><tbody></tbody></table></div>
       <fieldset id="study"><legend>자습 참여일</legend>
         <p>참여할 날짜에 체크하세요. 각 자습은 50분씩 두 교시이며, 교시마다 10분 쉬어요.</p>
-        <div id="study-days"></div>
+        <button id="copy-study" type="button">지난주 참여일 복사</button><div id="study-days"></div>
       </fieldset>
-      <button>시간표 저장</button></form></section>
+      <button id="save-week">시간표 저장</button></form></section>
     <section id="dates" hidden><h1><svg><use href="#calendar"/></svg>일정 <small>(수행평가 · 보고서 · 시험)</small></h1><div class="photo">
       <label for="photo">일정 안내 사진 촬영 또는 선택</label>
       <input id="photo" type="file" accept="image/*" capture="environment">
       <p id="photo-status" aria-live="polite"></p>
-      <form id="photo-review" hidden>
-        <label>제목<input name="title" required></label>
+      <button id="manual-event" type="button">일정 직접 입력</button><form id="photo-review" hidden><div id="photo-options"></div><p>일정 직접 입력</p>
+        <label>제목<input name="title"></label>
         <label>유형<select name="type"><option>수행평가</option><option>시험</option></select></label>
-        <label>날짜<input name="date" type="date" required></label>
+        <label>날짜<input name="date" type="date"></label>
         <button>확인하고 일정에 저장</button>
       </form>
-    </div><div id="deadlines"></div></section>
+    </div><div id="deadlines"></div><details><summary>완료한 일정</summary><div id="completed"></div></details></section>
     <p role="status"></p>
   </main>
 </body>
