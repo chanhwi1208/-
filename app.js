@@ -37,7 +37,7 @@ const studyDays = read('studyDays', {});
 const savedSchedule = read('table',null);
 let personalSchedule = savedSchedule !== null;
 const regularSchedule = savedSchedule ?? timetable.map(row => [...row]);
-let showSamples = read('showSamples',true);
+let showSamples = read('showSamples',false);
 const calendar = read('calendar', {});
 const photoEvents = read('photoEvents', []);
 let editingBasic = false;
@@ -102,7 +102,7 @@ function taskButton(task) {
 function render() {
   const notices = sharedNotices ?? [...added,...(showSamples ? initial : [])];
   if (sharedNotices === null) {
-    const label = showSamples ? '예시 포함 · 이 브라우저에 저장' : '개인 공지 · 이 브라우저에 저장';
+    const label = showSamples ? '개인 모드 · 예시 표시 중' : '개인 모드';
     $('#class-label').textContent = label;
     $('#class-status').textContent = label;
   }
@@ -125,8 +125,9 @@ function render() {
       element('span',countdown(nextTask.date) + ' · ' + format(nextTask.date,true),'next-date'));
     if (nextTask.sample) nextDue.append(element('span','예시','sample-badge'));
   } else {
-    nextDue.append(element('p','예정된 마감이 없어요.'));
+    nextDue.append(element('p','아직 등록한 마감이 없어요.'));
   }
+  $('.top-notices').hidden = notices.length === 0;
   $('.top-notices summary').textContent = '주요 공지 · ' + Math.min(notices.length,2) + '건';
   $('#tasks').replaceChildren();
   const groups = [
@@ -150,19 +151,28 @@ function render() {
     group.append(element('h3',label),list);
     $('#tasks').append(group);
   }
-  if (!$('#tasks').children.length) $('#tasks').append(element('p','7일 이내 일정이 없어요.'));
+  $('.task-panel').hidden = $('#tasks').children.length === 0;
   const changes = upcoming.filter(n => n.type === '시간표변경');
   $('#changes').replaceChildren(...changes.map(n => element('li',(n.sample ? '[예시] ' : '') + format(n.date,true) + ' ' + n.body)));
-  if (!changes.length) $('#changes').textContent = '예정된 변경이 없습니다.';
+  $('.change-panel').hidden = changes.length === 0;
   const tomorrow = iso(1);
-  $('#tomorrow').textContent = '내일 · ' + (slots(tomorrow).map((name,index) => sampleSlot(tomorrow,index,name)).filter(Boolean).join(' · ') || '예정된 수업 없음');
+  const tomorrowLessons = slots(tomorrow).map((name,index) => sampleSlot(tomorrow,index,name)).filter(Boolean);
+  $('#tomorrow').hidden = tomorrowLessons.length === 0;
+  $('#tomorrow').textContent = '내일 · ' + tomorrowLessons.join(' · ');
   const column = now.getDay()-1;
-  $('#lessons').replaceChildren(...slots(iso(0)).map((value,i) => {
+  const todaysSlots = slots(iso(0));
+  $('#lessons').replaceChildren(...todaysSlots.map((value,i) => {
     const line = element('div','');
     line.append(element('b',periods[i]),sampleSlot(iso(0),i,value) || '—');
     return line;
   }));
-  if (column < 0 || column > 4) $('#lessons').textContent = '오늘은 수업이 없습니다.';
+  if (column < 0 || column > 4) {
+    $('#lessons').textContent = '오늘은 수업이 없어요.';
+  } else if (!todaysSlots.some(Boolean)) {
+    const edit = element('a','시간표 만들기','inline-action');
+    edit.href = '#table';
+    $('#lessons').replaceChildren(element('p','아직 등록한 수업이 없어요.'),edit);
+  }
   const study = $('#today-study');
   study.replaceChildren();
   for (const session of studySessions) {
@@ -175,7 +185,7 @@ function render() {
   }
   if (!study.children.length) study.textContent = '오늘 참여하는 자습이 없어요.';
 }
-$('#today').textContent = '오늘: ' + format(today,true);
+$('#today').textContent = format(today,true);
 for (const name of new Set([...timetable.flat(),'음악','미술','정보','기타'])) {
   $('select[name=subject]').add(new Option(name));
 }

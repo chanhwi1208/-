@@ -558,3 +558,33 @@ header nav [aria-current]:hover {background:var(--hover);color:var(--ink)}
     top:calc(14px + env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));
   }
 }
+
+/* Day view: show school information before setup and secondary actions. */
+.day-header {
+  display:flex;align-items:flex-end;justify-content:space-between;
+  flex-wrap:wrap;gap:14px;margin:0 0 18px;
+}
+.day-header h1 {margin:0 0 4px;font-size:clamp(32px,5vw,45px)}
+.day-header p {margin:0;color:var(--muted);font-size:15px}
+.day-actions {display:flex;flex-wrap:wrap;gap:8px}
+.day-actions a,.inline-action {
+  display:inline-flex;align-items:center;min-height:44px;
+  padding:8px 12px;border:1px solid var(--line);border-radius:6px;
+  background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;
+}
+.day-actions a:last-child {color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.inline-action {padding:0;border:0;color:var(--link);background:transparent}
+#home .home-snapshot {grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);margin-bottom:14px}
+#home .home-snapshot article {margin:0;border:1px solid var(--line)}
+#next-due {justify-content:space-between}
+#next-due p,#lessons p {color:var(--muted);font-size:14px;margin:0}
+#home .top-notices {margin-bottom:14px}
+#home .brief .task-panel {grid-row:auto;min-height:0}
+#home .sample-toggle {margin-top:18px}
+#access-dialog .role-option:first-child {background:var(--entry-card);border-color:var(--entry-line)}
+#access-dialog .role-option:first-child:hover {background:var(--entry-hover)}
+@media(max-width:800px) {
+  .day-header {align-items:center;gap:10px;margin-bottom:12px}
+  .day-actions a {font-size:13px;padding-inline:9px}
+  #home .home-snapshot {grid-template-columns:1fr}
+}

@@ -9,14 +9,14 @@
       if (localStorage.getItem('classflow.theme') === '"dark"') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css?v=welcome-2">
+  <link rel="stylesheet" href="style.css?v=school-day-1">
   <script defer src="data.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=school-day-1"></script>
   <script defer src="photo.js"></script>
   <script defer src="camera.js"></script>
   <script defer src="extras.js"></script>
   <script defer src="shared-config.js"></script>
-  <script defer src="shared.js?v=welcome-2"></script>
+  <script defer src="shared.js?v=school-day-1"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -51,12 +51,12 @@
   <dialog id="access-dialog" aria-labelledby="access-title" aria-describedby="access-intro">
     <button class="dialog-close" id="close-access" type="button" aria-label="이용 방식 창 닫기">×</button>
     <div class="welcome-brand"><span class="brand-mark" aria-hidden="true">C</span>ClassFlow</div>
-    <h1 id="access-title" tabindex="-1" autofocus>ClassFlow 시작하기</h1>
-    <p class="welcome-intro" id="access-intro">원하는 이용 방식을 선택하세요.</p>
+    <h1 id="access-title" tabindex="-1" autofocus>어떻게 쓸까요?</h1>
+    <p class="welcome-intro" id="access-intro">처음이라면 코드 없이 둘러볼 수 있어요.</p>
     <div id="access-options">
-      <button id="choose-student" class="role-option" type="button"><span><strong>학생으로 참여</strong><small>받은 참여 코드로 우리 반 공지를 확인해요.</small></span><span aria-hidden="true">→</span></button>
-      <button id="choose-teacher" class="role-option" type="button"><span><strong>선생님으로 시작</strong><small>반을 만들고 학생에게 참여 코드를 보내요.</small></span><span aria-hidden="true">→</span></button>
-      <button id="choose-general" class="role-option" type="button"><span><strong>일반 이용</strong><small>참여 코드 없이 시간표와 일정을 관리해요.</small></span><span aria-hidden="true">→</span></button>
+      <button id="choose-student" class="role-option" type="button"><span><strong>학생 · 우리 반 참여</strong><small>선생님이 준 코드로 입장</small></span><span aria-hidden="true">→</span></button>
+      <button id="choose-teacher" class="role-option" type="button"><span><strong>선생님 · 반 만들기</strong><small>학생에게 보낼 참여 코드 만들기</small></span><span aria-hidden="true">→</span></button>
+      <button id="choose-general" class="role-option" type="button"><span><strong>일반 이용</strong><small>코드 없이 내 시간표와 과제 관리</small></span><span aria-hidden="true">→</span></button>
     </div>
     <form id="create-class" hidden>
       <label>반 이름<input name="name" required maxlength="60" placeholder="예: 2학년 3반"></label>
@@ -79,29 +79,29 @@
   </dialog>
   <main>
     <section id="home">
-      <div class="home-hero">
-        <div class="heading"><div><span class="hero-date"><svg aria-hidden="true"><use href="#calendar"/></svg><span id="today"></span></span><h1>오늘의 브리핑</h1></div></div>
-        <div class="quick-actions">
-          <a href="#table" data-open-panel="schedule-import"><svg aria-hidden="true"><use href="#calendar"/></svg><span><strong>종이 시간표 가져오기</strong><small>촬영하거나 사진 선택</small></span><span aria-hidden="true">→</span></a>
-          <a href="#dates" data-open-panel="event-entry"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>수행평가·시험 추가</strong><small>사진으로 읽거나 직접 입력</small></span><span aria-hidden="true">→</span></a>
+      <div class="day-header">
+        <div><h1>오늘</h1><p id="today"></p></div>
+        <div class="day-actions">
+          <a href="#table" data-open-panel="schedule-import">시간표 사진 찍기</a>
+          <a href="#dates" data-open-panel="event-entry">＋ 일정 추가</a>
         </div>
       </div>
+      <div class="home-snapshot">
+        <article class="next-panel"><div class="panel-heading"><h2>다음 마감</h2></div><div id="next-due"></div></article>
+        <article class="lesson-panel"><div class="panel-heading"><h2>오늘 시간표</h2><a href="#table">주간 시간표</a></div><div id="lessons"></div><div id="tomorrow"></div></article>
+      </div>
       <div class="class-banner">
-        <p id="class-label">시연용 공지</p>
+        <p id="class-label">개인 모드</p>
         <button id="open-access" type="button">학급 게시판 참여</button>
         <div id="teacher-invite" hidden><label for="teacher-code">학생 참여 코드</label><input id="teacher-code" readonly><button id="copy-invite" type="button">코드 복사</button></div>
       </div>
-      <div class="home-snapshot">
-        <article class="next-panel"><div class="panel-heading"><h2>다음 마감</h2><a href="#dates">일정 보기</a></div><div id="next-due"></div></article>
-        <details class="top-notices"><summary>주요 공지</summary><div id="top-notices"></div><a class="notice-link" href="#list">전체 공지 보기</a></details>
-      </div>
-      <label class="sample-toggle"><input id="show-samples" type="checkbox">예시 데이터 표시</label>
+      <details class="top-notices"><summary>주요 공지</summary><div id="top-notices"></div><a class="notice-link" href="#list">전체 공지 보기</a></details>
       <div class="brief">
-        <article class="task-panel"><div class="panel-heading"><h2>해야 할 일</h2><a href="#dates">일정 보기</a></div><div id="tasks"></div></article>
-        <article class="lesson-panel"><div class="panel-heading"><h2>오늘 시간표</h2><a href="#table">주간 보기</a></div><div id="lessons"></div><div id="tomorrow"></div></article>
-        <article class="study-panel"><div class="panel-heading"><h2>오늘 자습</h2><a href="#table">참여일 변경</a></div><div id="today-study"></div></article>
-        <article class="change-panel"><h2>시간표 변경</h2><ul id="changes"></ul></article>
+        <article class="task-panel"><div class="panel-heading"><h2>할 일</h2><a href="#dates">전체 일정</a></div><div id="tasks"></div></article>
+        <article class="study-panel"><div class="panel-heading"><h2>오늘 자습</h2><a href="#table">참여일 설정</a></div><div id="today-study"></div></article>
+        <article class="change-panel" hidden><h2>시간표 변경</h2><ul id="changes"></ul></article>
       </div>
+      <label class="sample-toggle"><input id="show-samples" type="checkbox">예시로 둘러보기</label>
     </section>
     <section id="board" hidden>
       <div id="list"><div class="panel-heading"><h1>공지</h1><a class="primary-link" href="#new">공지 등록</a></div>

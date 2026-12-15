@@ -40,7 +40,7 @@ function chooseRole(role) {
     student: ['학급 참여하기','선생님에게 받은 참여 코드를 입력하세요.'],
     teacher: ['반 개설하기','반 이름을 정하면 학생에게 보낼 코드가 만들어져요.']
   };
-  const [title, intro] = copy[role] ?? ['ClassFlow 시작하기','원하는 이용 방식을 선택하세요.'];
+  const [title, intro] = copy[role] ?? ['어떻게 쓸까요?','처음이라면 코드 없이 둘러볼 수 있어요.'];
   $('#access-title').textContent = title;
   $('#access-intro').textContent = intro;
   accessStatus.textContent = '';
