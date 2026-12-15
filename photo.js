@@ -34,9 +34,21 @@ function extractDates(text) {
   return [...dates];
 }
 
-photoInput.onchange = async () => {
-  const file = photoInput.files[0];
-  if (!file) return;
+async function readPhotoText(file) {
+  const tesseract = await loadOCR();
+  const worker = await tesseract.createWorker('kor+eng');
+  try {
+    const {data} = await worker.recognize(file);
+    return data.text;
+  } finally {
+    await worker.terminate().catch(() => {});
+  }
+}
+
+photoInput.onchange = () => readEventPhoto(photoInput.files[0]);
+
+async function readEventPhoto(file) {
+  if (!file || photoInput.disabled) return;
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(file);
   $('#photo-image').src = previewUrl;
@@ -46,12 +58,9 @@ photoInput.onchange = async () => {
   $('#photo-options').replaceChildren();
   review.hidden = true;
   photoStatus.textContent = '사진에서 날짜와 제목을 읽는 중입니다.';
-  let worker;
   try {
-    const tesseract = await loadOCR();
-    worker = await tesseract.createWorker('kor+eng');
-    const { data } = await worker.recognize(file);
-    const lines = data.text.split('\n').map(line => line.trim()).filter(Boolean);
+    const text = await readPhotoText(file);
+    const lines = text.split('\n').map(line => line.trim()).filter(Boolean);
     const heading = lines.find(line => /수행\s*평가|시험|고사/.test(line)) || '';
     const candidates = lines.flatMap((line,index) => {
       const nearby = lines[index-1] || heading;
@@ -95,12 +104,11 @@ photoInput.onchange = async () => {
   } catch {
     photoStatus.textContent = '사진을 읽지 못했어요. 일정 정보를 직접 입력할 수 있습니다.';
   } finally {
-    if (worker) await worker.terminate().catch(() => {});
     review.hidden = false;
     photoInput.disabled = false;
     photoInput.value = '';
   }
-};
+}
 
 $('#manual-event').onclick = () => {
   review.hidden = false;

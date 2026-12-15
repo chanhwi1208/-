@@ -235,3 +235,8 @@ nav [aria-current] {background:#edf4ff}
   .panel-heading {padding-inline:16px}
   #top-notices,.task-group {padding-inline:16px}
 }
+#camera-dialog {width:min(550px,92vw);max-height:90dvh}
+#camera-video {width:100%;max-height:46dvh;object-fit:contain;background:#202124;border-radius:12px}
+#schedule-preview {margin:12px 0}
+#schedule-image {display:block;max-width:100%;max-height:250px;border-radius:12px;object-fit:contain}
+button:disabled {opacity:.55;cursor:default}

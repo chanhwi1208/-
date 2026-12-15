@@ -8,6 +8,7 @@
   <script defer src="data.js"></script>
   <script defer src="app.js"></script>
   <script defer src="photo.js"></script>
+  <script defer src="camera.js"></script>
   <script defer src="extras.js"></script>
   <script defer src="shared-config.js"></script>
   <script defer src="shared.js"></script>
@@ -57,6 +58,13 @@
     <p id="access-status" aria-live="polite"></p>
     <button id="access-back" type="button" hidden>다른 이용 방식 선택</button>
   </dialog>
+  <dialog id="camera-dialog" aria-labelledby="camera-title">
+    <h1 id="camera-title">안내문 촬영</h1>
+    <p id="camera-status" aria-live="polite"></p>
+    <video id="camera-video" autoplay playsinline muted hidden></video>
+    <button id="camera-capture" type="button" disabled>사진 찍기</button>
+    <button id="camera-close" type="button">카메라 닫기</button>
+  </dialog>
   <main>
     <section id="home">
       <div class="heading"><h1>오늘의 브리핑</h1><span><svg><use href="#calendar"/></svg><span id="today"></span></span></div>
@@ -87,15 +95,24 @@
         <button>공지 등록</button>
       </form>
     </section>
-    <section id="table" hidden><h1>개인 시간표</h1><div class="week"><button id="prev-week">이전 주</button><strong id="week-label"></strong><button id="next-week">다음 주</button></div><button id="basic-week" type="button">반복 기본 시간표 편집</button><form id="editor"><div class="calendar-scroll"><table><thead><tr><th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead><tbody></tbody></table></div>
+    <section id="table" hidden><h1>개인 시간표</h1>
+      <details class="photo"><summary>종이 시간표에서 가져오기</summary><div class="photo-body">
+        <p>월~금과 1~7교시가 모두 보이게 찍어 주세요. 읽은 과목을 확인한 후 기본 시간표에 저장할 수 있어요.</p>
+        <button id="schedule-camera" type="button">카메라 열기</button>
+        <label for="schedule-photo">또는 사진 선택</label><input id="schedule-photo" type="file" accept="image/*">
+        <figure id="schedule-preview" hidden><img id="schedule-image" alt="선택한 종이 시간표"></figure>
+        <p id="schedule-photo-status" aria-live="polite"></p>
+      </div></details>
+      <div class="week"><button id="prev-week">이전 주</button><strong id="week-label"></strong><button id="next-week">다음 주</button></div><button id="basic-week" type="button">반복 기본 시간표 편집</button><form id="editor"><div class="calendar-scroll"><table><thead><tr><th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead><tbody></tbody></table></div>
       <fieldset id="study"><legend>자습 참여일</legend>
         <p>참여할 날짜에 체크하세요. 각 자습은 50분씩 두 교시이며, 교시마다 10분 쉬어요.</p>
         <button id="copy-study" type="button">지난주 참여일 복사</button><div id="study-days"></div>
       </fieldset>
       <button id="save-week">시간표 저장</button></form></section>
     <section id="dates" hidden><h1><svg><use href="#calendar"/></svg>일정 <small>(수행평가 · 보고서 · 시험)</small></h1><details class="photo"><summary>일정 추가</summary><div class="photo-body">
-      <label for="photo">일정 안내 사진 촬영 또는 선택</label>
-      <input id="photo" type="file" accept="image/*" capture="environment">
+      <button id="event-camera" type="button">카메라 열기</button>
+      <label for="photo">또는 일정 안내 사진 선택</label>
+      <input id="photo" type="file" accept="image/*">
       <figure id="photo-preview" hidden><img id="photo-image" alt="선택한 일정 안내 사진"></figure>
       <p id="photo-status" aria-live="polite"></p>
       <button id="manual-event" type="button">일정 직접 입력</button><form id="photo-review" hidden><div id="photo-options"></div><p>일정 직접 입력</p>
