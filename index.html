@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ClassFlow</title>
+  <script>
+    try {
+      if (localStorage.getItem('classflow.theme') === '"dark"') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
   <link rel="stylesheet" href="style.css">
   <script defer src="data.js"></script>
   <script defer src="app.js"></script>
@@ -25,22 +30,26 @@
     <nav aria-label="주 메뉴">
       <a href="#home"><svg aria-hidden="true"><use href="#home-icon"/></svg><span>홈</span></a><a href="#table"><svg aria-hidden="true"><use href="#calendar"/></svg><span>시간표</span></a><a href="#dates"><svg aria-hidden="true"><use href="#check"/></svg><span>일정</span></a><a href="#list"><svg aria-hidden="true"><use href="#speaker"/></svg><span>공지</span></a>
     </nav>
-    <button class="class" id="edit-profile" type="button">학생 정보</button>
+    <div class="header-actions">
+      <button id="theme-toggle" type="button" aria-pressed="false">다크 모드</button>
+      <button class="class" id="edit-profile" type="button">학생 정보</button>
+    </div>
   </div></header>
-  <dialog id="profile">
+  <dialog id="profile" aria-labelledby="profile-title">
+    <button class="dialog-close" id="close-profile" type="button" aria-label="학생 정보 닫기">×</button>
     <form id="profile-form">
-      <h1>학생 정보</h1>
+      <h1 id="profile-title">학생 정보</h1>
       <label>학년<input name="grade" type="number" min="1" max="3" required></label>
       <label>반<input name="room" type="number" min="1" required></label>
       <label>번호<input name="number" type="number" min="1" required></label>
       <label>이름<input name="name" required pattern=".*\S.*" maxlength="40"></label>
       <button>저장</button>
-      <button type="button" id="close-profile">닫기</button>
     </form>
     <div class="backup"><button id="export-data" type="button">내 데이터 내보내기</button>
     <label>백업 가져오기<input type="file" id="import-data" accept=".json,application/json"></label><p id="backup-status" aria-live="polite"></p></div>
   </dialog>
   <dialog id="access-dialog" aria-labelledby="access-title">
+    <button class="dialog-close" id="close-access" type="button" aria-label="이용 방식 창 닫기">×</button>
     <div class="welcome-brand"><span class="brand-mark" aria-hidden="true">C</span>ClassFlow</div>
     <h1 id="access-title">어떻게 시작할까요?</h1>
     <p class="welcome-intro">학급에 참여하거나, 내 시간표부터 시작해 보세요.</p>
@@ -62,11 +71,11 @@
     <button id="access-back" type="button" hidden>다른 이용 방식 선택</button>
   </dialog>
   <dialog id="camera-dialog" aria-labelledby="camera-title">
+    <button class="dialog-close" id="camera-close" type="button" aria-label="카메라 닫기">×</button>
     <h1 id="camera-title">안내문 촬영</h1>
     <p id="camera-status" aria-live="polite"></p>
     <video id="camera-video" autoplay playsinline muted hidden></video>
     <button id="camera-capture" type="button" disabled>사진 찍기</button>
-    <button id="camera-close" type="button">카메라 닫기</button>
   </dialog>
   <main>
     <section id="home">
@@ -82,7 +91,11 @@
         <button id="open-access" type="button">학급 게시판 참여</button>
         <div id="teacher-invite" hidden><label for="teacher-code">학생 참여 코드</label><input id="teacher-code" readonly><button id="copy-invite" type="button">코드 복사</button></div>
       </div>
-      <article class="top-notices"><div class="panel-heading"><h2>주요 공지</h2><a href="#list">전체 보기</a></div><div id="top-notices"></div></article>
+      <div class="home-snapshot">
+        <article class="next-panel"><div class="panel-heading"><h2>다음 마감</h2><a href="#dates">일정 보기</a></div><div id="next-due"></div></article>
+        <details class="top-notices"><summary>주요 공지</summary><div id="top-notices"></div><a class="notice-link" href="#list">전체 공지 보기</a></details>
+      </div>
+      <label class="sample-toggle"><input id="show-samples" type="checkbox">예시 데이터 표시</label>
       <div class="brief">
         <article class="task-panel"><div class="panel-heading"><h2>해야 할 일</h2><a href="#dates">일정 보기</a></div><div id="tasks"></div></article>
         <article class="lesson-panel"><div class="panel-heading"><h2>오늘 시간표</h2><a href="#table">주간 보기</a></div><div id="lessons"></div><div id="tomorrow"></div></article>
@@ -112,23 +125,28 @@
         <figure id="schedule-preview" hidden><img id="schedule-image" alt="선택한 종이 시간표"></figure>
         <p id="schedule-photo-status" aria-live="polite"></p>
       </div></details>
-      <div class="week"><button id="prev-week">이전 주</button><strong id="week-label"></strong><button id="next-week">다음 주</button></div><button id="basic-week" type="button">반복 기본 시간표 편집</button><form id="editor"><div class="calendar-scroll"><table><thead><tr><th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead><tbody></tbody></table></div>
+      <p id="week-scope"></p><div class="week"><button id="prev-week">이전 주</button><strong id="week-label"></strong><button id="next-week">다음 주</button></div><button id="basic-week" type="button">반복 기본 시간표 편집</button><form id="editor"><div class="calendar-scroll"><table><thead><tr><th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead><tbody></tbody></table></div>
       <fieldset id="study"><legend>자습 참여일</legend>
         <p>참여할 날짜에 체크하세요. 각 자습은 50분씩 두 교시이며, 교시마다 10분 쉬어요.</p>
         <button id="copy-study" type="button">지난주 참여일 복사</button><div id="study-days"></div>
       </fieldset>
-      <button id="save-week">시간표 저장</button></form></section>
+      <button id="save-week">이 주 시간표 저장</button></form></section>
     <section id="dates" hidden><div class="page-intro"><h1>일정</h1><p>수행평가, 시험, 제출 마감을 한곳에서 확인하세요.</p></div><details class="photo" id="event-entry"><summary>일정 추가</summary><div class="photo-body">
       <button id="event-camera" type="button">카메라 열기</button>
       <label for="photo">또는 일정 안내 사진 선택</label>
       <input id="photo" type="file" accept="image/*">
       <figure id="photo-preview" hidden><img id="photo-image" alt="선택한 일정 안내 사진"></figure>
       <p id="photo-status" aria-live="polite"></p>
-      <button id="manual-event" type="button">일정 직접 입력</button><form id="photo-review" hidden><div id="photo-options"></div><p>일정 직접 입력</p>
-        <label>제목<input name="title"></label>
-        <label>유형<select name="type"><option>수행평가</option><option>시험</option></select></label>
-        <label>날짜<input name="date" type="date"></label>
-        <button>확인하고 일정에 저장</button>
+      <form id="photo-review" hidden>
+        <h2>저장할 일정 선택</h2><div id="photo-options"></div>
+        <button id="save-photo-selection" disabled>선택한 0건 저장</button>
+      </form>
+      <button id="manual-event" type="button" aria-expanded="false" aria-controls="manual-review">일정 직접 입력</button>
+      <form id="manual-review" hidden>
+        <label>제목<input name="title" required></label>
+        <label>유형<select name="type"><option>수행평가</option><option>시험</option><option>보고서</option></select></label>
+        <label>시험일·제출일<input name="date" type="date" required></label>
+        <button>직접 입력한 일정 저장</button>
       </form>
     </div></details><div id="deadlines"></div><details><summary>지난 미완료 일정</summary><div id="overdue"></div></details><details><summary>완료한 일정</summary><div id="completed"></div></details></section>
     <p role="status"></p>

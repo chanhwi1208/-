@@ -34,14 +34,17 @@ const studySessions = [
   { name:'심자', firstPeriod:12 }
 ];
 const studyDays = read('studyDays', {});
-const regularSchedule = read('table', timetable);
+const savedSchedule = read('table',null);
+let personalSchedule = savedSchedule !== null;
+const regularSchedule = savedSchedule ?? timetable.map(row => [...row]);
+let showSamples = read('showSamples',true);
 const calendar = read('calendar', {});
 const photoEvents = read('photoEvents', []);
 let editingBasic = false;
 let monday = 1 - (now.getDay() || 7);
 const dateColumn = date => new Date(date).getUTCDay() - 1;
 function regularSlot(date,index) {
-  return regularSchedule[index]?.[dateColumn(date)] ?? '';
+  return (personalSchedule || showSamples) ? (regularSchedule[index]?.[dateColumn(date)] ?? '') : '';
 }
 function slots(date) {
   return periods.map((_, index) => calendar[date]?.[index] ?? regularSlot(date,index));
@@ -50,11 +53,11 @@ for (const [date, entries] of Object.entries(calendar)) {
   // Older saves captured the entire day. Keep entries that differ from the current template.
   if (Array.isArray(entries) && !entries.includes(null)) {
     calendar[date] = [...periods.map((_,index) =>
-      entries[index] === undefined || entries[index] === regularSlot(date,index) ? null : entries[index]), null];
+      entries[index] === undefined || entries[index] === (regularSchedule[index]?.[dateColumn(date)] ?? '') ? null : entries[index]), null];
   }
 }
 const initial = samples.map(n => ({
-  ...n, posted:iso(n.posted), date:n.due == null ? '' : iso(n.due)
+  ...n, sample:true, posted:iso(n.posted), date:n.due == null ? '' : iso(n.due)
 }));
 function element(tag, text, className = '') {
   const node = document.createElement(tag);
@@ -70,6 +73,7 @@ function card(n, deadline = false) {
   const title = change && n.date ? format(n.date, true) + ' ' + n.title : n.title;
   const details = change ? n.body : [n.subject, assignment(n) && n.date && (n.type === '시험' ? '시험일: ' : '제출·평가일: ') + format(n.date,true)].filter(Boolean).join('  |  ');
   info.append(element('b',title), element('small',details));
+  if (n.sample) info.append(element('span','예시','sample-badge'));
   row.append(element('span',n.type,n.type === '일반' ? 'tag gray' : 'tag'), info,
     deadline ? element('span',countdown(n.date),'pill') : element('small',format(n.posted)));
   if (deadline) {
@@ -96,7 +100,12 @@ function taskButton(task) {
   return button;
 }
 function render() {
-  const notices = sharedNotices ?? [...added,...initial];
+  const notices = sharedNotices ?? [...added,...(showSamples ? initial : [])];
+  if (sharedNotices === null) {
+    const label = showSamples ? '예시 포함 · 이 브라우저에 저장' : '개인 공지 · 이 브라우저에 저장';
+    $('#class-label').textContent = label;
+    $('#class-status').textContent = label;
+  }
   const upcoming = [...notices, ...photoEvents].filter(n => n.date >= iso(0)).sort((a,b) => a.date.localeCompare(b.date));
   const allTasks = [...notices,...photoEvents].filter(n => n.date && assignment(n));
   const uniqueTasks = [...new Map(allTasks.map(n => [taskKey(n),n])).values()];
@@ -104,10 +113,21 @@ function render() {
   $('#completed').replaceChildren(...uniqueTasks.filter(n => completed.has(taskKey(n))).map(n => card(n,true)));
   $('#notices').replaceChildren(...notices.map(n => card(n)));
   $('#top-notices').replaceChildren(...[...notices].sort((a,b) => noticePriority(b) - noticePriority(a)).slice(0,2).map(n => card(n)));
-  if (!notices.length) $('#top-notices').append(element('p','아직 학급 공지가 없어요.'));
+  if (!notices.length) $('#top-notices').append(element('p','아직 표시할 공지가 없어요.'));
   $('#deadlines').replaceChildren(...tasks.filter(n => n.date >= iso(0)).map(n => card(n,true)));
   $('#overdue').replaceChildren(...tasks.filter(n => n.date < iso(0)).map(n => card(n,true)));
   if (!$('#overdue').children.length) $('#overdue').textContent = '지난 미완료 일정이 없어요.';
+  const nextTask = tasks.find(n => n.date >= iso(0) && !n.sample) ?? tasks.find(n => n.date >= iso(0));
+  const nextDue = $('#next-due');
+  nextDue.replaceChildren();
+  if (nextTask) {
+    nextDue.append(element('strong',nextTask.title),
+      element('span',countdown(nextTask.date) + ' · ' + format(nextTask.date,true),'next-date'));
+    if (nextTask.sample) nextDue.append(element('span','예시','sample-badge'));
+  } else {
+    nextDue.append(element('p','예정된 마감이 없어요.'));
+  }
+  $('.top-notices summary').textContent = '주요 공지 · ' + Math.min(notices.length,2) + '건';
   $('#tasks').replaceChildren();
   const groups = [
     ['오늘', task => task.date === iso(0)],
@@ -123,6 +143,7 @@ function render() {
       const row = element('li','');
       const info = element('div','');
       info.append(element('strong',task.title),element('small',task.type + ' · ' + format(task.date,true)));
+      if (task.sample) info.append(element('span','예시','sample-badge'));
       row.append(info,taskButton(task));
       list.append(row);
     }
@@ -131,14 +152,14 @@ function render() {
   }
   if (!$('#tasks').children.length) $('#tasks').append(element('p','7일 이내 일정이 없어요.'));
   const changes = upcoming.filter(n => n.type === '시간표변경');
-  $('#changes').replaceChildren(...changes.map(n => element('li',format(n.date,true) + ' ' + n.body)));
+  $('#changes').replaceChildren(...changes.map(n => element('li',(n.sample ? '[예시] ' : '') + format(n.date,true) + ' ' + n.body)));
   if (!changes.length) $('#changes').textContent = '예정된 변경이 없습니다.';
   const tomorrow = iso(1);
-  $('#tomorrow').textContent = '내일 · ' + (slots(tomorrow).filter(Boolean).join(' · ') || '예정된 수업 없음');
+  $('#tomorrow').textContent = '내일 · ' + (slots(tomorrow).map((name,index) => sampleSlot(tomorrow,index,name)).filter(Boolean).join(' · ') || '예정된 수업 없음');
   const column = now.getDay()-1;
   $('#lessons').replaceChildren(...slots(iso(0)).map((value,i) => {
     const line = element('div','');
-    line.append(element('b',periods[i]),value || '—');
+    line.append(element('b',periods[i]),sampleSlot(iso(0),i,value) || '—');
     return line;
   }));
   if (column < 0 || column > 4) $('#lessons').textContent = '오늘은 수업이 없습니다.';
@@ -158,8 +179,41 @@ $('#today').textContent = '오늘: ' + format(today,true);
 for (const name of new Set([...timetable.flat(),'음악','미술','정보','기타'])) {
   $('select[name=subject]').add(new Option(name));
 }
+function sampleSlot(date,index,value) {
+  return value && !personalSchedule && calendar[date]?.[index] == null ? value + ' (예시)' : value;
+}
+const sampleSwitch = $('#show-samples');
+sampleSwitch.checked = showSamples;
+sampleSwitch.onchange = () => {
+  if ($('#editor').dataset.dirty && !confirm('저장하지 않은 시간표 변경을 버릴까요?')) {
+    sampleSwitch.checked = showSamples;
+    return;
+  }
+  delete $('#editor').dataset.dirty;
+  showSamples = sampleSwitch.checked;
+  save('showSamples',showSamples);
+  renderWeek();
+  render();
+};
+
+const themeToggle = $('#theme-toggle');
+function applyTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  themeToggle.setAttribute('aria-pressed',String(dark));
+  themeToggle.textContent = dark ? '라이트 모드' : '다크 모드';
+}
+applyTheme(read('theme','light') === 'dark');
+themeToggle.onclick = () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  applyTheme(dark);
+  save('theme',dark ? 'dark' : 'light');
+};
+
 function renderWeek() {
   $('#study').hidden = editingBasic;
+  $('#save-week').textContent = editingBasic ? '매주 반복 시간표 저장' : '이 주 시간표 저장';
+  $('#week-scope').textContent = (editingBasic ? '저장하면 매주 반복됩니다.' : '변경한 교시는 이 주의 날짜에만 적용됩니다.') +
+    (!personalSchedule && showSamples ? ' 기본 과목은 예시입니다.' : '');
   $('#prev-week').disabled = editingBasic;
   $('#next-week').disabled = editingBasic;
   $('#basic-week').textContent = editingBasic ? '날짜별 시간표로 돌아가기' : '반복 기본 시간표 편집';
@@ -192,7 +246,7 @@ function renderWeek() {
     for (let column = 0; column < 5; column++) {
       const date = iso(monday+column);
       const input = document.createElement('input');
-      input.value = (editingBasic ? regularSchedule[index]?.[column] : slots(date)[index]) ?? '';
+      input.value = (editingBasic ? regularSlot(date,index) : slots(date)[index]) ?? '';
       input.setAttribute('aria-label', format(date,true) + ' ' + period);
       const cell = row.insertCell();
       cell.append(input);
@@ -245,12 +299,14 @@ $('#editor').oninput = () => { $('#editor').dataset.dirty = 'true'; };
 $('#editor').onsubmit = event => {
   event.preventDefault();
   if (editingBasic) {
+    personalSchedule = true;
     regularSchedule.splice(0, regularSchedule.length, ...Array.from($('tbody').rows,
       row => Array.from(row.querySelectorAll('input'), input => input.value.trim())));
     delete $('#editor').dataset.dirty;
     const exceptions = save('calendar',calendar);
     const base = save('table',regularSchedule);
     $('[role=status]').textContent = base === exceptions ? base : '일부 시간표 변경을 저장하지 못했어요.';
+    renderWeek();
     render();
     return;
   }

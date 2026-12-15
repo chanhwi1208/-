@@ -1,6 +1,15 @@
 const photoInput = $('#photo');
 const review = $('#photo-review');
 const photoStatus = $('#photo-status');
+const manualReview = $('#manual-review');
+const manualButton = $('#manual-event');
+const saveSelection = $('#save-photo-selection');
+function updateSelectionCount() {
+  const count = review.querySelectorAll('.candidate-selected:checked').length;
+  saveSelection.textContent = '선택한 ' + count + '건 저장';
+  saveSelection.disabled = count === 0;
+}
+review.addEventListener('change',updateSelectionCount);
 let ocrLibrary;
 let previewUrl;
 
@@ -57,6 +66,7 @@ async function readEventPhoto(file) {
   review.reset();
   $('#photo-options').replaceChildren();
   review.hidden = true;
+  updateSelectionCount();
   photoStatus.textContent = '사진에서 날짜와 제목을 읽는 중입니다.';
   try {
     const text = await readPhotoText(file);
@@ -96,48 +106,68 @@ async function readEventPhoto(file) {
       row.append(element('legend',candidate.kind),element('p',candidate.context,'ocr-context'),label,title,date,type);
       $('#photo-options').append(row);
     });
-    review.elements.title.value = candidates.length ? '' : heading;
-    review.elements.type.value = /시험|고사/.test(heading) ? '시험' : '수행평가';
+    review.hidden = !candidates.length;
     photoStatus.textContent = candidates.length
       ? '날짜와 주변 문구를 확인하고 저장할 일정을 체크하세요. 연도가 없으면 올해로 표시합니다.'
-      : '날짜를 읽지 못했어요. 아래에서 직접 입력하세요.';
+      : '날짜를 읽지 못했어요. ‘일정 직접 입력’을 눌러 추가할 수 있어요.';
   } catch {
     photoStatus.textContent = '사진을 읽지 못했어요. 일정 정보를 직접 입력할 수 있습니다.';
   } finally {
-    review.hidden = false;
+    updateSelectionCount();
     photoInput.disabled = false;
     photoInput.value = '';
   }
 }
 
-$('#manual-event').onclick = () => {
-  review.hidden = false;
-  review.elements.title.focus();
+manualButton.onclick = () => {
+  manualReview.hidden = !manualReview.hidden;
+  manualButton.setAttribute('aria-expanded',String(!manualReview.hidden));
+  if (!manualReview.hidden) manualReview.elements.title.focus();
 };
 
+function saveEvents(entries) {
+  if (!entries.length || entries.some(entry => !entry.title || !entry.date)) {
+    photoStatus.textContent = '저장할 일정의 제목과 날짜를 확인해 주세요.';
+    return false;
+  }
+  const keys = new Set(photoEvents.map(taskKey));
+  const nextEvents = [...photoEvents];
+  for (const entry of entries) {
+    const key = taskKey(entry);
+    if (keys.has(key)) continue;
+    keys.add(key);
+    nextEvents.push(entry);
+  }
+  const addedCount = nextEvents.length - photoEvents.length;
+  if (!addedCount) {
+    photoStatus.textContent = '같은 일정이 이미 등록되어 있어요.';
+    return true;
+  }
+  const result = save('photoEvents',nextEvents);
+  photoEvents.splice(0,photoEvents.length,...nextEvents);
+  photoStatus.textContent = addedCount + '건 · ' + result;
+  render();
+  return true;
+}
 review.onsubmit = event => {
   event.preventDefault();
-  const manual = Object.fromEntries(new FormData(review));
-  manual.title = manual.title.trim();
   const entries = Array.from(review.querySelectorAll('.candidate-selected:checked'), checkbox => {
     const [, title, date, type] = checkbox.closest('fieldset').querySelectorAll('input,select');
     return {title:title.value.trim(),date:date.value,type:type.value};
   });
-  if (manual.title || manual.date) entries.push(manual);
-  if (!entries.length || entries.some(entry => !entry.title || !entry.date)) {
-    photoStatus.textContent = '저장할 일정을 선택하거나 제목과 날짜를 입력해 주세요.';
-    return;
+  if (saveEvents(entries)) {
+    $('#photo-options').replaceChildren();
+    updateSelectionCount();
+    review.hidden = true;
   }
-  let addedCount = 0;
-  for (const entry of entries) {
-    if (photoEvents.some(item => taskKey(item) === taskKey(entry))) continue;
-    photoEvents.push(entry);
-    addedCount++;
+};
+manualReview.onsubmit = event => {
+  event.preventDefault();
+  const entry = Object.fromEntries(new FormData(manualReview));
+  entry.title = entry.title.trim();
+  if (saveEvents([entry])) {
+    manualReview.reset();
+    manualReview.hidden = true;
+    manualButton.setAttribute('aria-expanded','false');
   }
-  const result = save('photoEvents', photoEvents);
-  photoStatus.textContent = addedCount ? addedCount + '건 · ' + result : '같은 일정이 이미 등록되어 있어요.';
-  review.reset();
-  $('#photo-options').replaceChildren();
-  review.hidden = true;
-  render();
 };

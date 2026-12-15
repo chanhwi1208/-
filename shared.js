@@ -45,8 +45,15 @@ function openAccess() {
   chooseRole(null);
   if (!accessDialog.open) accessDialog.showModal();
 }
+function dismissAccess() {
+  if (activeRequest) return;
+  if (previousAccess) accessDialog.close();
+  else setClassroom(null,{role:'general'});
+}
+$('#close-access').onclick = dismissAccess;
 accessDialog.oncancel = event => {
-  if (!previousAccess || activeRequest) event.preventDefault();
+  event.preventDefault();
+  dismissAccess();
 };
 let activeRequest = false;
 async function submitAccess(form, action, errorMessage) {
