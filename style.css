@@ -490,3 +490,71 @@ dialog h1 {padding-right:36px}
 }
 header nav [aria-current] {background:var(--raised);color:var(--ink)}
 header nav [aria-current]:hover {background:var(--hover);color:var(--ink)}
+
+/* A solid, self-contained entry screen. Its controls use explicit color pairs. */
+#access-dialog {
+  --entry-bg:#ffffff;
+  --entry-ink:#171717;
+  --entry-muted:#4a4a4a;
+  --entry-card:#ffffff;
+  --entry-highlight:#edf4ff;
+  --entry-line:#858585;
+  --entry-focus:#1756a9;
+  --entry-hover:#f1f1f1;
+  background:var(--entry-bg);
+  color:var(--entry-ink);
+  color-scheme:light;
+  padding:28px;
+  border-radius:16px;
+}
+:root[data-theme=dark] #access-dialog {
+  --entry-bg:#111111;
+  --entry-ink:#f5f5f5;
+  --entry-muted:#c9c9c9;
+  --entry-card:#191919;
+  --entry-highlight:#1c2c43;
+  --entry-line:#969696;
+  --entry-focus:#8fc1ff;
+  --entry-hover:#242424;
+  color-scheme:dark;
+}
+#access-dialog .welcome-brand {color:var(--entry-ink);margin:0 0 24px;padding-right:48px}
+#access-title {font-size:clamp(25px,7vw,32px);line-height:1.2;padding-right:0;outline:none}
+#access-dialog .welcome-intro,#access-dialog form p,#access-dialog .role-option small {color:var(--entry-muted)}
+#access-dialog .welcome-intro {font-size:15px;line-height:1.55;margin-bottom:20px}
+#access-dialog #access-options {gap:12px}
+#access-dialog .role-option {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;
+  min-height:76px;padding:13px 15px;line-height:1.35;text-align:left;
+  color:var(--entry-ink);background:var(--entry-card);border:1px solid var(--entry-line);border-radius:12px;
+}
+#access-dialog .role-option:first-child {background:var(--entry-highlight);border-color:var(--entry-focus)}
+#access-dialog .role-option:hover {background:var(--entry-hover);opacity:1}
+#access-dialog .role-option strong {color:var(--entry-ink);font-size:18px;font-weight:700}
+#access-dialog .role-option small {font-size:14px;font-weight:400;line-height:1.45;margin-top:4px}
+#access-dialog .role-option > span:last-child {color:var(--entry-ink);font-size:20px}
+#access-dialog #close-access {
+  top:16px;right:16px;width:44px;height:44px;
+  background:var(--entry-card);color:var(--entry-ink);border:1px solid var(--entry-line);
+}
+#access-dialog #close-access:hover {background:var(--entry-hover);opacity:1}
+#access-dialog button:focus-visible,#access-dialog input:focus-visible {outline:3px solid var(--entry-focus);outline-offset:2px}
+#access-dialog form label {display:block;margin:0 0 12px;font-size:15px;color:var(--entry-ink)}
+#access-dialog form input {
+  display:block;margin-top:6px;min-height:48px;
+  background:var(--entry-card);color:var(--entry-ink);border-color:var(--entry-line);font-size:16px;
+}
+#access-dialog form input::placeholder {color:var(--entry-muted)}
+#access-dialog form button {min-height:48px;border-radius:10px}
+#access-dialog #access-back {margin-top:14px;min-height:44px;color:var(--entry-ink);background:var(--entry-card);border:1px solid var(--entry-line);border-radius:10px}
+#access-dialog #access-status {color:var(--entry-ink)}
+@media(max-width:600px) {
+  #access-dialog {
+    inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;
+    padding:calc(22px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+    border:0;border-radius:0;box-shadow:none;overflow-y:auto;overscroll-behavior:contain;
+  }
+  #access-dialog #close-access {
+    top:calc(14px + env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));
+  }
+}

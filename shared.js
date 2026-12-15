@@ -36,7 +36,15 @@ function chooseRole(role) {
   $('#access-back').hidden = !role;
   joinForm.hidden = role !== 'student';
   createClassForm.hidden = role !== 'teacher';
+  const copy = {
+    student: ['학급 참여하기','선생님에게 받은 참여 코드를 입력하세요.'],
+    teacher: ['반 개설하기','반 이름을 정하면 학생에게 보낼 코드가 만들어져요.']
+  };
+  const [title, intro] = copy[role] ?? ['ClassFlow 시작하기','원하는 이용 방식을 선택하세요.'];
+  $('#access-title').textContent = title;
+  $('#access-intro').textContent = intro;
   accessStatus.textContent = '';
+  if (!role && accessDialog.open) $('#access-title').focus();
   if (role === 'student') joinForm.elements.code.focus();
   if (role === 'teacher') createClassForm.elements.name.focus();
 }

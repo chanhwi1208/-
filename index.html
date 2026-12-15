@@ -9,14 +9,14 @@
       if (localStorage.getItem('classflow.theme') === '"dark"') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=welcome-2">
   <script defer src="data.js"></script>
   <script defer src="app.js"></script>
   <script defer src="photo.js"></script>
   <script defer src="camera.js"></script>
   <script defer src="extras.js"></script>
   <script defer src="shared-config.js"></script>
-  <script defer src="shared.js"></script>
+  <script defer src="shared.js?v=welcome-2"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -48,15 +48,15 @@
     <div class="backup"><button id="export-data" type="button">내 데이터 내보내기</button>
     <label>백업 가져오기<input type="file" id="import-data" accept=".json,application/json"></label><p id="backup-status" aria-live="polite"></p></div>
   </dialog>
-  <dialog id="access-dialog" aria-labelledby="access-title">
+  <dialog id="access-dialog" aria-labelledby="access-title" aria-describedby="access-intro">
     <button class="dialog-close" id="close-access" type="button" aria-label="이용 방식 창 닫기">×</button>
     <div class="welcome-brand"><span class="brand-mark" aria-hidden="true">C</span>ClassFlow</div>
-    <h1 id="access-title">어떻게 시작할까요?</h1>
-    <p class="welcome-intro">학급에 참여하거나, 내 시간표부터 시작해 보세요.</p>
+    <h1 id="access-title" tabindex="-1" autofocus>ClassFlow 시작하기</h1>
+    <p class="welcome-intro" id="access-intro">원하는 이용 방식을 선택하세요.</p>
     <div id="access-options">
-      <button id="choose-student" class="role-option" type="button"><span><strong>학생으로 참여</strong><small>선생님에게 받은 코드로 학급 공지 열기</small></span><span aria-hidden="true">→</span></button>
-      <button id="choose-teacher" class="role-option" type="button"><span><strong>선생님으로 시작</strong><small>반을 만들고 학생에게 참여 코드 공유하기</small></span><span aria-hidden="true">→</span></button>
-      <button id="choose-general" class="role-option" type="button"><span><strong>일반 이용</strong><small>코드 없이 시간표와 개인 일정 관리하기</small></span><span aria-hidden="true">→</span></button>
+      <button id="choose-student" class="role-option" type="button"><span><strong>학생으로 참여</strong><small>받은 참여 코드로 우리 반 공지를 확인해요.</small></span><span aria-hidden="true">→</span></button>
+      <button id="choose-teacher" class="role-option" type="button"><span><strong>선생님으로 시작</strong><small>반을 만들고 학생에게 참여 코드를 보내요.</small></span><span aria-hidden="true">→</span></button>
+      <button id="choose-general" class="role-option" type="button"><span><strong>일반 이용</strong><small>참여 코드 없이 시간표와 일정을 관리해요.</small></span><span aria-hidden="true">→</span></button>
     </div>
     <form id="create-class" hidden>
       <label>반 이름<input name="name" required maxlength="60" placeholder="예: 2학년 3반"></label>
@@ -64,7 +64,7 @@
       <button>반 개설</button>
     </form>
     <form id="join-class" hidden>
-      <label>참여 코드<input name="code" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label>참여 코드<input name="code" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="선생님에게 받은 코드"></label>
       <button>학급 게시판 참여</button>
     </form>
     <p id="access-status" aria-live="polite"></p>
