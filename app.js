@@ -71,19 +71,29 @@ function card(n, deadline = false) {
   const info = element('div', '');
   const change = n.type === '시간표변경';
   const title = change && n.date ? format(n.date, true) + ' ' + n.title : n.title;
-  const details = change ? n.body : [n.subject, assignment(n) && n.date && (n.type === '시험' ? '시험일: ' : '제출·평가일: ') + format(n.date,true)].filter(Boolean).join('  |  ');
-  info.append(element('b',title), element('small',details));
-  if (n.sample) info.append(element('span','예시','sample-badge'));
-  row.append(element('span',n.type,n.type === '일반' ? 'tag gray' : 'tag'), info,
-    deadline ? element('span',countdown(n.date),'pill') : element('small',format(n.posted)));
+  const details = change ? '' : [n.subject, assignment(n) && n.date &&
+    (n.type === '시험' ? '시험일: ' : '제출·평가일: ') + format(n.date,true)].filter(Boolean).join(' · ');
+  const category = element('span',n.type,n.type === '일반' ? 'tag gray' : 'tag');
   if (deadline) {
-    row.append(taskButton(n));
+    info.append(element('b',title));
+    if (details) info.append(element('small',details));
+    if (n.sample) info.append(element('span','예시','sample-badge'));
+    row.append(category,info,element('span',countdown(n.date),'pill'),taskButton(n));
     return row;
   }
-  const item = element('details','');
-  const summary = element('summary','');
-  summary.append(row);
-  item.append(summary,element('p',n.body));
+  const item = element('details','','notice-card');
+  const summary = element('summary','','notice-summary');
+  const meta = element('div','','notice-meta');
+  meta.append(category);
+  if (n.sample) meta.append(element('span','예시','sample-badge'));
+  if (n.posted) {
+    const posted = element('time',format(n.posted),'notice-date');
+    posted.dateTime = n.posted;
+    meta.append(posted);
+  }
+  summary.append(meta,element('b',title,'notice-title'));
+  if (details) summary.append(element('small',details,'notice-description'));
+  item.append(summary,element('p',n.body || '본문이 없어요.','notice-body'));
   return item;
 }
 function taskButton(task) {
