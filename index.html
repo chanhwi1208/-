@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ClassFlow</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="18" rx="2"/><path d="M7 2v4m10-4v4M2 10h20M7 14h1m4 0h1m4 0h1M7 18h1m4 0h1"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h5l10-5v16L8 15H3zM8 9v6m-3 0 2 6h3l-2-6m13-5 1-1m-1 5 1 1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="18" rx="2"/><path d="M7 2v4m10-4v4M2 9h20M8 15l3 3 5-6"/></symbol>
+  </svg>
+  <header><div class="bar">
+    <strong>ClassFlow</strong>
+    <nav aria-label="주 메뉴">
+      <a href="#home">홈</a><a href="#list">공지 목록</a><a href="#new">공지 등록</a><a href="#table">시간표</a><a href="#dates">일정</a>
+    </nav>
+    <span class="class">시연용 학급 · 2학년 3반</span>
+  </div></header>
+  <main>
+    <section id="home">
+      <div class="heading"><h1>오늘의 브리핑</h1><span><svg><use href="#calendar"/></svg><span id="today"></span></span></div>
+      <div class="brief">
+        <article><h2><svg><use href="#calendar"/></svg>오늘의 수업</h2><div id="lessons"></div></article>
+        <article><h2><svg><use href="#speaker"/></svg>시간표 변경 공지</h2><ul id="changes"></ul></article>
+        <article><h2><svg><use href="#check"/></svg>임박한 과제 · 수행평가</h2><ul id="tasks"></ul></article>
+      </div>
+    </section>
+    <section id="board" hidden>
+      <div id="list"><h1>공지 목록</h1><div id="notices"></div></div>
+      <form id="new">
+        <h1>공지 등록</h1>
+        <label>제목 *<input name="title" required pattern=".*\S.*" placeholder="공지 제목을 입력하세요"></label>
+        <label>유형 *<select name="type" required><option value="">유형 선택</option><option>수행평가</option><option>보고서</option><option>시간표변경</option><option>일반</option></select></label>
+        <label>과목<select name="subject"><option value="">과목 선택</option></select></label>
+        <label>날짜<input type="date" name="date"></label>
+        <label>내용 *<textarea name="body" rows="5" required placeholder="공지 내용을 입력하세요"></textarea></label>
+        <button>공지 등록</button>
+      </form>
+    </section>
+    <section id="table" hidden><h1>개인 시간표</h1><form id="editor"><table><thead><tr><th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead><tbody></tbody></table><button>시간표 저장</button></form></section>
+    <section id="dates" hidden><h1><svg><use href="#calendar"/></svg>일정 <small>(수행평가 · 보고서 마감일)</small></h1><div id="deadlines"></div></section>
+    <p role="status"></p>
+  </main>
+</body>
+</html>
