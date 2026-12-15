@@ -48,10 +48,17 @@ photoInput.onchange = async () => {
     const { data } = await worker.recognize(file);
     const lines = data.text.split('\n').map(line => line.trim()).filter(Boolean);
     const heading = lines.find(line => /수행\s*평가|시험|고사/.test(line)) || '';
-    const candidates = lines.flatMap(line => extractDates(line).map(date => ({
-      date, title: line.replace(/^[\s•·-]+/,'').slice(0,140),
-      type: /시험|고사/.test(line + heading) ? '시험' : '수행평가'
-    })));
+    const candidates = lines.flatMap((line,index) => {
+      const nearby = lines[index-1] || heading;
+      const context = extractDates(nearby).length ? line : [nearby,line].filter(Boolean).join(' / ');
+      const kind = /공지일|게시일|작성일|배부일/.test(line) ? '공지일 후보' :
+        /제출|마감/.test(line) ? '제출일 후보' :
+        /시험|고사/.test(line) ? '시험일 후보' : '날짜 확인 필요';
+      const type = /보고서/.test(context) ? '보고서' : /시험|고사/.test(context) ? '시험' : '수행평가';
+      return extractDates(line).map(date => ({
+        date, title: line.replace(/^[\s•·-]+/,'').slice(0,140), type, context, kind
+      }));
+    });
     $('#photo-options').replaceChildren();
     candidates.forEach(candidate => {
       const row = element('fieldset','');
@@ -72,7 +79,7 @@ photoInput.onchange = async () => {
       const duplicate = photoEvents.some(item => taskKey(item) === taskKey(candidate));
       const label = element('label','');
       label.append(select,duplicate ? '이미 등록됨' : '이 일정 추가');
-      row.append(label,title,date,type);
+      row.append(element('legend',candidate.kind),element('p',candidate.context,'ocr-context'),label,title,date,type);
       $('#photo-options').append(row);
     });
     review.elements.title.value = candidates.length ? '' : heading;

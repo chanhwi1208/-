@@ -169,3 +169,14 @@ input[type=file]::file-selector-button {border:0;border-radius:9999px;background
 #photo-options label {display:flex;align-items:center;gap:8px;margin:0}
 #photo-options label input {width:auto}
 .backup label {display:block;line-height:1.5}
+#access-dialog {max-height:90dvh}
+#access-dialog h1 {font-size:29px}
+#access-dialog form p,.ocr-context {font-size:14px;color:#606064}
+.class-banner {margin-bottom:16px;padding:14px 18px;background:#fff;border-radius:18px}
+.class-banner p {margin:0;font-weight:600}
+.class-banner button,.reset-slot {width:auto;font-size:13px;padding:6px 12px}
+#teacher-invite label {display:block;margin:8px 0 0;line-height:1.5}
+.override-marker {display:block;color:var(--accent);font-size:12px}
+.reset-slot {margin-top:4px;min-height:28px;padding:2px 7px;font-size:11px}
+#overdue .row {flex-wrap:wrap}
+.ocr-context {margin:4px 0 8px;white-space:pre-wrap}

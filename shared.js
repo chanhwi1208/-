@@ -1,64 +1,131 @@
 const joinForm = $('#join-class');
+const createClassForm = $('#create-class');
 const classroomStatus = $('#class-status');
-let inviteCode = '';
+const accessDialog = $('#access-dialog');
+const accessStatus = $('#access-status');
+let access = null;
+let previousAccess = null;
 const sharedConfigured = /^https:\/\//.test(sharedConfig.url) && Boolean(sharedConfig.publishableKey);
 
-async function classRequest(operation, code, parameters = {}) {
+async function classRequest(operation, parameters) {
   const endpoint = new URL('/rest/v1/rpc/' + operation, sharedConfig.url);
   const response = await fetch(endpoint, {
     method:'POST',
     headers:{'Content-Type':'application/json',apikey:sharedConfig.publishableKey},
-    body:JSON.stringify({invite_code:code,...parameters})
+    body:JSON.stringify(parameters)
   });
   if (!response.ok) throw new Error('Classroom request failed');
   return response.json();
 }
-function setClassroom(data) {
-  sharedNotices = data.notices;
-  classroomStatus.textContent = data.name + ' · 공용 게시판';
-  $('#leave-class').hidden = false;
+function setClassroom(data, choice) {
+  access = choice;
+  sharedNotices = data?.notices ?? null;
+  try { sessionStorage.setItem('classflow.access',JSON.stringify(choice)); } catch {}
+  const label = data ? data.name + ' · 학급 공지' : '시연용 공지 · 이 브라우저에 저장';
+  classroomStatus.textContent = label;
+  $('#class-label').textContent = label;
+  $('#open-access').textContent = data ? '이용 방식 변경' : '학급 게시판 참여';
+  $('#leave-class').hidden = !data;
+  $('#teacher-invite').hidden = choice.role !== 'teacher';
+  $('#teacher-code').value = choice.role === 'teacher' ? choice.code : '';
+  accessDialog.close();
   render();
 }
-joinForm.onsubmit = async event => {
-  event.preventDefault();
-  if (!sharedConfigured) return;
-  const code = joinForm.elements.code.value.trim();
-  const button = joinForm.querySelector('button');
-  button.disabled = true;
+function chooseRole(role) {
+  $('#access-options').hidden = Boolean(role);
+  $('#access-back').hidden = !role;
+  joinForm.hidden = role !== 'student';
+  createClassForm.hidden = role !== 'teacher';
+  accessStatus.textContent = '';
+  if (role === 'student') joinForm.elements.code.focus();
+  if (role === 'teacher') createClassForm.elements.name.focus();
+}
+function openAccess() {
+  previousAccess = access;
+  chooseRole(null);
+  if (!accessDialog.open) accessDialog.showModal();
+}
+accessDialog.oncancel = event => {
+  if (!previousAccess || activeRequest) event.preventDefault();
+};
+let activeRequest = false;
+async function submitAccess(form, action, errorMessage) {
+  if (activeRequest) return;
+  activeRequest = true;
+  const buttons = Array.from(accessDialog.querySelectorAll('button'));
+  buttons.forEach(button => { button.disabled = true; });
+  accessStatus.textContent = '학급 게시판에 연결 중이에요.';
   try {
-    const data = await classRequest('classflow_read_board',code);
-    inviteCode = code;
-    joinForm.reset();
-    setClassroom(data);
+    if (!sharedConfigured) throw new Error('Missing project configuration');
+    await action();
+    form.reset();
   } catch {
-    classroomStatus.textContent = '게시판을 열 수 없어요. 초대 코드와 인터넷 연결을 확인해 주세요.';
+    accessStatus.textContent = errorMessage;
   } finally {
-    button.disabled = false;
+    activeRequest = false;
+    buttons.forEach(button => { button.disabled = false; });
+  }
+}
+$('#choose-teacher').onclick = () => chooseRole('teacher');
+$('#choose-student').onclick = () => chooseRole('student');
+$('#choose-general').onclick = () => setClassroom(null,{role:'general'});
+$('#access-back').onclick = () => chooseRole(null);
+$('#open-access').onclick = openAccess;
+$('#leave-class').onclick = openAccess;
+$('#copy-invite').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('#teacher-code').value);
+    $('[role=status]').textContent = '참여 코드를 복사했어요.';
+  } catch {
+    $('#teacher-code').select();
+    $('[role=status]').textContent = '선택한 참여 코드를 복사해 주세요.';
   }
 };
-$('#leave-class').onclick = () => {
-  inviteCode = '';
-  sharedNotices = null;
-  $('#leave-class').hidden = true;
-  classroomStatus.textContent = '이 브라우저의 공지를 보고 있어요.';
-  render();
+joinForm.onsubmit = event => {
+  event.preventDefault();
+  const code = joinForm.elements.code.value.trim();
+  submitAccess(joinForm, async () => {
+    const data = await classRequest('classflow_read_board',{invite_code:code});
+    setClassroom(data,{role:'student',code});
+  }, '참여하지 못했어요. 선생님에게 받은 코드와 인터넷 연결을 확인해 주세요.');
+};
+createClassForm.onsubmit = event => {
+  event.preventDefault();
+  const className = createClassForm.elements.name.value.trim();
+  submitAccess(createClassForm, async () => {
+    const data = await classRequest('classflow_create_classroom',{class_name:className});
+    setClassroom(data,{role:'teacher',code:data.code});
+    history.replaceState(null,'','#home');
+    show();
+  }, '반을 만들지 못했어요. 반 이름과 인터넷 연결을 확인해 주세요.');
 };
 async function publishSharedNotice(notice) {
-  const code = inviteCode;
-  const data = await classRequest('classflow_post_notice',code,{notice});
-  if (inviteCode === code) setClassroom(data);
+  const choice = access;
+  const data = await classRequest('classflow_post_notice',{invite_code:choice.code,notice});
+  if (access === choice) setClassroom(data,choice);
 }
 window.addEventListener('hashchange', async () => {
-  if (!inviteCode || !['#home','#list'].includes(location.hash)) return;
-  const code = inviteCode;
+  const choice = access;
+  if (!choice?.code || !['#home','#list'].includes(location.hash)) return;
   try {
-    const data = await classRequest('classflow_read_board',code);
-    if (inviteCode === code) setClassroom(data);
+    const data = await classRequest('classflow_read_board',{invite_code:choice.code});
+    if (access === choice) {
+      sharedNotices = data.notices;
+      render();
+    }
   } catch {
-    if (inviteCode === code) classroomStatus.textContent = '새 공지를 불러오지 못했습니다.';
+    if (access === choice) classroomStatus.textContent = '새 공지를 불러오지 못했습니다.';
   }
 });
-if (!sharedConfigured) {
-  joinForm.hidden = true;
-  classroomStatus.textContent = '학급 게시판 연결 준비 중 · 이 브라우저에 저장된 공지만 표시합니다.';
+async function restoreAccess() {
+  try {
+    const choice = JSON.parse(sessionStorage.getItem('classflow.access'));
+    if (choice?.role === 'general') return setClassroom(null,choice);
+    if (sharedConfigured && choice?.code && ['teacher','student'].includes(choice.role)) {
+      const data = await classRequest('classflow_read_board',{invite_code:choice.code});
+      return setClassroom(data,choice);
+    }
+  } catch {}
+  openAccess();
 }
+restoreAccess();

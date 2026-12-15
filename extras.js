@@ -10,7 +10,9 @@ const events = value => Array.isArray(value) && value.every(item =>
 const dated = value => isObject(value) &&
   Object.entries(value).every(([key, items]) => datePattern.test(key) && strings(items));
 const validators = {
-  notices: events, photoEvents: events, studyDays: dated, calendar: dated,
+  notices: events, photoEvents: events, studyDays: dated,
+  calendar: value => isObject(value) && Object.entries(value).every(([date,entries]) =>
+    datePattern.test(date) && Array.isArray(entries) && entries.every(item => item === null || typeof item === 'string')),
   table: rows, completed: strings,
   profile: value => isObject(value) && ['grade','room','number','name'].every(key => typeof value[key] === 'string')
 };

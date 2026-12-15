@@ -38,9 +38,33 @@
     <div class="backup"><button id="export-data" type="button">내 데이터 내보내기</button>
     <label>백업 가져오기<input type="file" id="import-data" accept=".json,application/json"></label><p id="backup-status" aria-live="polite"></p></div>
   </dialog>
+  <dialog id="access-dialog" aria-labelledby="access-title">
+    <h1 id="access-title">ClassFlow 시작하기</h1>
+    <div id="access-options">
+      <button id="choose-teacher" type="button">선생님 · 반 개설</button>
+      <button id="choose-student" type="button">학생 · 참여 코드 입력</button>
+      <button id="choose-general" type="button">일반 이용 · 코드 없이 시작</button>
+    </div>
+    <form id="create-class" hidden>
+      <label>반 이름<input name="name" required maxlength="60" placeholder="예: 2학년 3반"></label>
+      <p>베타에서는 교사 인증 없이 새 반을 만들 수 있어요.</p>
+      <button>반 개설</button>
+    </form>
+    <form id="join-class" hidden>
+      <label>참여 코드<input name="code" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <button>학급 게시판 참여</button>
+    </form>
+    <p id="access-status" aria-live="polite"></p>
+    <button id="access-back" type="button" hidden>다른 이용 방식 선택</button>
+  </dialog>
   <main>
     <section id="home">
       <div class="heading"><h1>오늘의 브리핑</h1><span><svg><use href="#calendar"/></svg><span id="today"></span></span></div>
+      <div class="class-banner">
+        <p id="class-label">시연용 공지</p>
+        <button id="open-access" type="button">학급 게시판 참여</button>
+        <div id="teacher-invite" hidden><label for="teacher-code">학생 참여 코드</label><input id="teacher-code" readonly><button id="copy-invite" type="button">코드 복사</button></div>
+      </div>
       <article class="top-notices"><h2>공지</h2><div id="top-notices"></div></article>
       <div class="brief">
         <article><h2><svg><use href="#calendar"/></svg>오늘의 수업</h2><div id="lessons"></div><div id="tomorrow"></div></article>
@@ -50,11 +74,7 @@
     </section>
     <section id="board" hidden>
       <div id="list"><h1>공지 목록</h1>
-        <form id="join-class">
-          <label>학급 코드<input name="code" required autocomplete="off" type="password"></label>
-          <button>학급 게시판 열기</button>
-        </form>
-        <p id="class-status" aria-live="polite"></p><button id="leave-class" hidden>학급 게시판 나가기</button><div id="notices"></div></div>
+        <p id="class-status" aria-live="polite"></p><button id="leave-class" type="button" hidden>이용 방식 변경</button><div id="notices"></div></div>
       <form id="new">
         <h1>공지 등록</h1>
         <label>제목 *<input name="title" required pattern=".*\S.*" placeholder="공지 제목을 입력하세요"></label>
@@ -81,7 +101,7 @@
         <label>날짜<input name="date" type="date"></label>
         <button>확인하고 일정에 저장</button>
       </form>
-    </div><div id="deadlines"></div><details><summary>완료한 일정</summary><div id="completed"></div></details></section>
+    </div><div id="deadlines"></div><details><summary>지난 미완료 일정</summary><div id="overdue"></div></details><details><summary>완료한 일정</summary><div id="completed"></div></details></section>
     <p role="status"></p>
   </main>
 </body>
