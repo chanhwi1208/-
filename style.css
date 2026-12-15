@@ -95,3 +95,16 @@ td input {text-align:center}
   td input {padding:8px 0;font-size:14px}
   label {grid-template-columns:58px minmax(0,1fr);font-size:16px}
 }
+.top-notices {margin-bottom:24px}
+#top-notices {padding:12px}
+#top-notices details:last-child {margin-bottom:0}
+.week {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.week strong {border:0;padding:0;text-align:center;font-size:17px}
+.week button {width:auto;margin:0;font-size:14px}
+.calendar-scroll {overflow-x:auto}
+.calendar-scroll table {min-width:600px}
+.photo {padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
+.photo > label {display:block;margin:0 0 8px}
+button.class {width:auto;margin:0 0 0 auto;background:#eff4f3;color:inherit;font-weight:normal}
+dialog {width:min(360px,92vw);border:1px solid var(--line);border-radius:14px;padding:22px}
+dialog::backdrop {background:#0c242c66}

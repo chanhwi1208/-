@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="data.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="photo.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -19,15 +20,27 @@
     <nav aria-label="주 메뉴">
       <a href="#home">홈</a><a href="#list">공지 목록</a><a href="#new">공지 등록</a><a href="#table">시간표</a><a href="#dates">일정</a>
     </nav>
-    <span class="class">시연용 학급 · 2학년 3반</span>
+    <button class="class" id="edit-profile" type="button">학생 정보</button>
   </div></header>
+  <dialog id="profile">
+    <form id="profile-form">
+      <h1>학생 정보</h1>
+      <label>학년<input name="grade" type="number" min="1" max="3" required></label>
+      <label>반<input name="room" type="number" min="1" required></label>
+      <label>번호<input name="number" type="number" min="1" required></label>
+      <label>이름<input name="name" required pattern=".*\S.*" maxlength="40"></label>
+      <button>저장</button>
+      <button type="button" id="close-profile">닫기</button>
+    </form>
+  </dialog>
   <main>
     <section id="home">
       <div class="heading"><h1>오늘의 브리핑</h1><span><svg><use href="#calendar"/></svg><span id="today"></span></span></div>
+      <article class="top-notices"><h2>공지</h2><div id="top-notices"></div></article>
       <div class="brief">
         <article><h2><svg><use href="#calendar"/></svg>오늘의 수업</h2><div id="lessons"></div></article>
         <article><h2><svg><use href="#speaker"/></svg>시간표 변경 공지</h2><ul id="changes"></ul></article>
-        <article><h2><svg><use href="#check"/></svg>임박한 과제 · 수행평가</h2><ul id="tasks"></ul></article>
+        <article><h2><svg><use href="#check"/></svg>임박한 과제 · 시험</h2><ul id="tasks"></ul></article>
       </div>
     </section>
     <section id="board" hidden>
@@ -35,15 +48,25 @@
       <form id="new">
         <h1>공지 등록</h1>
         <label>제목 *<input name="title" required pattern=".*\S.*" placeholder="공지 제목을 입력하세요"></label>
-        <label>유형 *<select name="type" required><option value="">유형 선택</option><option>수행평가</option><option>보고서</option><option>시간표변경</option><option>일반</option></select></label>
+        <label>유형 *<select name="type" required><option value="">유형 선택</option><option>수행평가</option><option>보고서</option><option>시험</option><option>시간표변경</option><option>일반</option></select></label>
         <label>과목<select name="subject"><option value="">과목 선택</option></select></label>
         <label>날짜<input type="date" name="date"></label>
         <label>내용 *<textarea name="body" rows="5" required placeholder="공지 내용을 입력하세요"></textarea></label>
         <button>공지 등록</button>
       </form>
     </section>
-    <section id="table" hidden><h1>개인 시간표</h1><form id="editor"><table><thead><tr><th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead><tbody></tbody></table><button>시간표 저장</button></form></section>
-    <section id="dates" hidden><h1><svg><use href="#calendar"/></svg>일정 <small>(수행평가 · 보고서 마감일)</small></h1><div id="deadlines"></div></section>
+    <section id="table" hidden><h1>개인 시간표</h1><div class="week"><button id="prev-week">이전 주</button><strong id="week-label"></strong><button id="next-week">다음 주</button></div><form id="editor"><div class="calendar-scroll"><table><thead><tr><th>교시</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead><tbody></tbody></table></div><button>시간표 저장</button></form></section>
+    <section id="dates" hidden><h1><svg><use href="#calendar"/></svg>일정 <small>(수행평가 · 보고서 · 시험)</small></h1><div class="photo">
+      <label for="photo">일정 안내 사진 촬영 또는 선택</label>
+      <input id="photo" type="file" accept="image/*" capture="environment">
+      <p id="photo-status" aria-live="polite"></p>
+      <form id="photo-review" hidden>
+        <label>제목<input name="title" required></label>
+        <label>유형<select name="type"><option>수행평가</option><option>시험</option></select></label>
+        <label>날짜<input name="date" type="date" required></label>
+        <button>확인하고 일정에 저장</button>
+      </form>
+    </div><div id="deadlines"></div></section>
     <p role="status"></p>
   </main>
 </body>
