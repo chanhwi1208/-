@@ -302,6 +302,11 @@ form.onsubmit = async event => {
 };
 
 const links = [...document.querySelectorAll('nav a')];
+for (const action of document.querySelectorAll('[data-open-panel]')) {
+  action.addEventListener('click', () => {
+    document.getElementById(action.dataset.openPanel).open = true;
+  });
+}
 function show() {
   const active = links.find(a => a.hash === (location.hash === '#new' ? '#list' : location.hash)) || links[0];
   const page = location.hash === '#new' ? 'new' : active.hash.slice(1);

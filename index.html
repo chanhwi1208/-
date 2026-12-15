@@ -15,14 +15,15 @@
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="home-icon" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3zM9 21v-7h6v7"/></symbol>
     <symbol id="calendar" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="18" rx="2"/><path d="M7 2v4m10-4v4M2 10h20M7 14h1m4 0h1m4 0h1M7 18h1m4 0h1"/></symbol>
     <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h5l10-5v16L8 15H3zM8 9v6m-3 0 2 6h3l-2-6m13-5 1-1m-1 5 1 1"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="18" rx="2"/><path d="M7 2v4m10-4v4M2 9h20M8 15l3 3 5-6"/></symbol>
   </svg>
   <header><div class="bar">
-    <strong>ClassFlow</strong>
+    <a class="brand" href="#home" aria-label="ClassFlow 홈"><span class="brand-mark" aria-hidden="true">C</span>ClassFlow</a>
     <nav aria-label="주 메뉴">
-      <a href="#home">홈</a><a href="#table">시간표</a><a href="#dates">일정</a><a href="#list">공지</a>
+      <a href="#home"><svg aria-hidden="true"><use href="#home-icon"/></svg><span>홈</span></a><a href="#table"><svg aria-hidden="true"><use href="#calendar"/></svg><span>시간표</span></a><a href="#dates"><svg aria-hidden="true"><use href="#check"/></svg><span>일정</span></a><a href="#list"><svg aria-hidden="true"><use href="#speaker"/></svg><span>공지</span></a>
     </nav>
     <button class="class" id="edit-profile" type="button">학생 정보</button>
   </div></header>
@@ -40,11 +41,13 @@
     <label>백업 가져오기<input type="file" id="import-data" accept=".json,application/json"></label><p id="backup-status" aria-live="polite"></p></div>
   </dialog>
   <dialog id="access-dialog" aria-labelledby="access-title">
-    <h1 id="access-title">ClassFlow 시작하기</h1>
+    <div class="welcome-brand"><span class="brand-mark" aria-hidden="true">C</span>ClassFlow</div>
+    <h1 id="access-title">어떻게 시작할까요?</h1>
+    <p class="welcome-intro">학급에 참여하거나, 내 시간표부터 시작해 보세요.</p>
     <div id="access-options">
-      <button id="choose-teacher" type="button">선생님 · 반 개설</button>
-      <button id="choose-student" type="button">학생 · 참여 코드 입력</button>
-      <button id="choose-general" type="button">일반 이용 · 코드 없이 시작</button>
+      <button id="choose-student" class="role-option" type="button"><span><strong>학생으로 참여</strong><small>선생님에게 받은 코드로 학급 공지 열기</small></span><span aria-hidden="true">→</span></button>
+      <button id="choose-teacher" class="role-option" type="button"><span><strong>선생님으로 시작</strong><small>반을 만들고 학생에게 참여 코드 공유하기</small></span><span aria-hidden="true">→</span></button>
+      <button id="choose-general" class="role-option" type="button"><span><strong>일반 이용</strong><small>코드 없이 시간표와 개인 일정 관리하기</small></span><span aria-hidden="true">→</span></button>
     </div>
     <form id="create-class" hidden>
       <label>반 이름<input name="name" required maxlength="60" placeholder="예: 2학년 3반"></label>
@@ -67,7 +70,13 @@
   </dialog>
   <main>
     <section id="home">
-      <div class="heading"><h1>오늘의 브리핑</h1><span><svg><use href="#calendar"/></svg><span id="today"></span></span></div>
+      <div class="home-hero">
+        <div class="heading"><div><span class="hero-date"><svg aria-hidden="true"><use href="#calendar"/></svg><span id="today"></span></span><h1>오늘의 브리핑</h1></div></div>
+        <div class="quick-actions">
+          <a href="#table" data-open-panel="schedule-import"><svg aria-hidden="true"><use href="#calendar"/></svg><span><strong>종이 시간표 가져오기</strong><small>촬영하거나 사진 선택</small></span><span aria-hidden="true">→</span></a>
+          <a href="#dates" data-open-panel="event-entry"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>수행평가·시험 추가</strong><small>사진으로 읽거나 직접 입력</small></span><span aria-hidden="true">→</span></a>
+        </div>
+      </div>
       <div class="class-banner">
         <p id="class-label">시연용 공지</p>
         <button id="open-access" type="button">학급 게시판 참여</button>
@@ -95,8 +104,8 @@
         <button>공지 등록</button>
       </form>
     </section>
-    <section id="table" hidden><h1>개인 시간표</h1>
-      <details class="photo"><summary>종이 시간표에서 가져오기</summary><div class="photo-body">
+    <section id="table" hidden><div class="page-intro"><h1>개인 시간표</h1><p>반복 기본 시간표를 만들고, 달라지는 교시만 날짜별로 수정하세요.</p></div>
+      <details class="photo" id="schedule-import"><summary>종이 시간표에서 가져오기</summary><div class="photo-body">
         <p>월~금과 1~7교시가 모두 보이게 찍어 주세요. 읽은 과목을 확인한 후 기본 시간표에 저장할 수 있어요.</p>
         <button id="schedule-camera" type="button">카메라 열기</button>
         <label for="schedule-photo">또는 사진 선택</label><input id="schedule-photo" type="file" accept="image/*">
@@ -109,7 +118,7 @@
         <button id="copy-study" type="button">지난주 참여일 복사</button><div id="study-days"></div>
       </fieldset>
       <button id="save-week">시간표 저장</button></form></section>
-    <section id="dates" hidden><h1><svg><use href="#calendar"/></svg>일정 <small>(수행평가 · 보고서 · 시험)</small></h1><details class="photo"><summary>일정 추가</summary><div class="photo-body">
+    <section id="dates" hidden><div class="page-intro"><h1>일정</h1><p>수행평가, 시험, 제출 마감을 한곳에서 확인하세요.</p></div><details class="photo" id="event-entry"><summary>일정 추가</summary><div class="photo-body">
       <button id="event-camera" type="button">카메라 열기</button>
       <label for="photo">또는 일정 안내 사진 선택</label>
       <input id="photo" type="file" accept="image/*">
